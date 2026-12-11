@@ -1,6 +1,7 @@
 # Secrets and local state
 .env
 temporary_api_token.txt
+temporary_env_key_royale_api
 example_card_response_crAPI.txt
 ClashRoyaleAPI_docs/
 instance/

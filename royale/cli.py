@@ -7,6 +7,7 @@ from sqlalchemy import delete, select
 from .config import PROJECT_ROOT
 from .extensions import db
 from .models import Card, Deck, DeckCard
+from .services.crawl import crawl_battles
 from .services.export import ExportError, export_site
 from .services.royale_client import RoyaleAPIError, RoyaleClient
 from .services.seed import seed_database
@@ -16,6 +17,7 @@ from .services.sync import sync_cards, sync_decks
 def register_commands(app):
     app.cli.add_command(seed)
     app.cli.add_command(sync)
+    app.cli.add_command(crawl)
     app.cli.add_command(export)
 
 
@@ -51,6 +53,31 @@ def sync():
     except RoyaleAPIError as error:
         raise click.ClickException(str(error)) from error
     click.echo("Decks: " + ", ".join(f"{n} {what}" for what, n in counts.items()) + ".")
+
+
+@click.command("crawl")
+def crawl():
+    """Count wins and games per deck in ranked battles since the last crawl."""
+    config = current_app.config
+    players = config["CRAWL_PLAYERS"]
+    try:
+        client = RoyaleClient(config["ROYALE_API_KEY"], config["ROYALE_API_URL"])
+        with click.progressbar(length=players, label="Reading battle logs") as bar:
+            result = crawl_battles(
+                client,
+                config["SYNC_GLOBAL_PLAYERS"],
+                players,
+                config["CRAWL_REQUESTS_PER_SECOND"],
+                config["META_WINDOW_DAYS"],
+                bar.update,
+            )
+    except RoyaleAPIError as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(
+        f"Counted {result.battles} ranked battles from {result.players} battle logs, "
+        f"{result.since:%Y-%m-%d %H:%M} to {result.until:%Y-%m-%d %H:%M} UTC. "
+        f"Stored {len(result.decks)} decks."
+    )
 
 
 @click.command("export")

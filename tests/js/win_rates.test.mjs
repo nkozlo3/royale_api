@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { cardPictureUrl } from "../../royale/static/js/deck_view.js";
+import { findRatedDecks, usageRate, winRate } from "../../royale/static/js/win_rates.js";
+
+const NAMES = ["Hog Rider", "Prince", "Princess"];
+const cards = new Map(NAMES.map((name, i) => [i + 1, { id: i + 1, name, active: true }]));
+
+const LUCKY = { card_ids: [1, 2], games: 100, wins: 65 };
+const PROVEN = { card_ids: [1, 3], games: 2000, wins: 1200 };
+const POPULAR = { card_ids: [2, 3], games: 5000, wins: 2400 };
+const data = { cards, decks: [POPULAR, PROVEN, LUCKY] };
+
+test("rates", () => {
+  assert.equal(winRate(LUCKY), 0.65);
+  assert.equal(usageRate({ games: 50 }, 100), 0.25); // 100 battles are 200 decks
+});
+
+test("sorts by win rate, trusting decks with more games more", () => {
+  assert.deepEqual(findRatedDecks(data, "", "winRate"), [PROVEN, LUCKY, POPULAR]);
+});
+
+test("sorts by usage", () => {
+  assert.deepEqual(findRatedDecks(data, "", "usage"), [POPULAR, PROVEN, LUCKY]);
+});
+
+test("filters by cards and leaves the data alone", () => {
+  assert.deepEqual(findRatedDecks(data, "hog rider", "winRate"), [PROVEN, LUCKY]);
+  assert.deepEqual(findRatedDecks(data, "hog rider, !prince", "usage"), [PROVEN]);
+  assert.deepEqual(data.decks, [POPULAR, PROVEN, LUCKY]);
+});
+
+test("shows the forms a deck really uses instead of guessing from the slot", () => {
+  const card = {
+    picture_url: "normal",
+    evolution_picture_url: "evo",
+    hero_picture_url: "hero",
+  };
+  const shown = (forms) => [0, 1, 2, 3].map((slot) => cardPictureUrl(card, slot, forms));
+  assert.deepEqual(shown(["evolution", "hero", "hero"]), ["evo", "hero", "hero", "normal"]);
+  assert.deepEqual(shown(["evolution", null, "evolution"]), ["evo", "normal", "evo", "normal"]);
+  assert.deepEqual(shown(undefined), ["evo", "hero", "evo", "normal"]);
+});

@@ -6,6 +6,8 @@ A site for finding Clash Royale decks that top players actually use.
   at random or by popularity, and open one in the game with a click.
 - **Finish Your War Decks**: build four decks that share no cards. Pick the cards
   you want and fill the rest from meta decks, or paste a deck link from the game.
+- **Deck Win Rates**: how often decks are played and won in ranked battles, by many
+  more players. Sort by win rate or usage, and filter by cards.
 
 Slot 1 of a deck shows an evolution and slot 2 a hero. Slot 3 shows an evolution,
 or a hero if the card has no evolution.
@@ -63,7 +65,7 @@ names in a domain, so leave out "Clash Royale".
 
 ```sh
 ./publish.sh --preview    # separate test address, free
-./publish.sh              # fetch current decks and update the live site
+./publish.sh              # fetch current data (10 minutes) and update the live site
 ```
 
 Run `./publish.sh` every few days to keep the decks current. If anything fails,
@@ -95,26 +97,45 @@ the rest: 20 credits per GB and 2 per 10,000 requests.
 The numbers and countries are in `royale/config.py`. "Unavailable" players in the
 output are accounts the API no longer finds; a couple of hundred is normal.
 
+## What `flask crawl` does
+
+It collects the data for the win rate page and takes about 9 minutes. `publish.sh`
+runs it before `flask sync`. To try it without publishing, run `flask db upgrade`
+once and then `flask crawl`. Until then, the page has no decks.
+
+1. Reads the battle logs of last season's 1000 best players, then those of their
+   ranked opponents, highest league first, until it has read 10,000.
+2. Counts games and wins per deck in ranked 1v1 battles since the previous crawl (at
+   most 7 days), so that no battle counts twice.
+3. Stores only those totals, without players or battles, and deletes totals older
+   than 30 days. If it fails or is interrupted, nothing is stored.
+
+The site gets only decks with at least 100 games and 20 players. These numbers are
+in `royale/config.py` too.
+
 ## Layout
 
 ```
-publish.sh            sync, export and upload in one step
+publish.sh            crawl, sync, export and upload in one step
 wsgi.py               entry point for flask
 royale/
   __init__.py         create_app()
   config.py           settings, read from the environment or .env
-  models.py           Card, Deck, DeckCard
-  routes.py           the pages and decks.json
-  cli.py              flask seed, flask sync, flask export
+  models.py           Card, Deck, DeckCard, Crawl, CrawlDeck
+  routes.py           the pages, decks.json and win_rates.json
+  cli.py              flask seed, flask sync, flask crawl, flask export
   _headers            security headers for Netlify
   services/
     royale_client.py  Clash Royale API client
     sync.py, seed.py  filling the database
+    crawl.py          counting ranked battles per deck
     deck_store.py     saving cards and decks
     site_data.py      what goes into decks.json
+    win_rate_data.py  what goes into win_rates.json
     export.py         saving the site to dist/
   static/js/
     deck_search.js    the search itself
+    win_rates.js      calculating and sorting by win and usage rate
     card_lookup.js    matching typed names to cards
     deck_link.js      reading and creating deck links
     deck_view.js      drawing decks, including which slot shows which form

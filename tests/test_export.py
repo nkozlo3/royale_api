@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import event, select
 
 from royale.extensions import db
-from royale.models import Deck
+from royale.models import Card, Deck
 from royale.services.deck_store import record_decks
 from royale.services.export import ExportError, export_site
 
@@ -23,6 +23,23 @@ def exported_decks(client):
 
 def test_decks_are_sorted_by_popularity_and_keep_card_order(client):
     assert exported_decks(client) == [POPULAR, RARE]
+
+
+def test_evolution_goes_first_if_an_evolved_champion_is_third(client):
+    """RARE starts with cards 8, 2, 1; only card 1 can be the champion."""
+
+    def change(card_id, **fields):
+        for field, value in fields.items():
+            setattr(db.session.get(Card, card_id), field, value)
+        db.session.commit()
+        return exported_decks(client)[1]
+
+    swapped = [2, 8, *RARE[2:]]
+    assert change(2, evolution_picture_url="e") == RARE
+    assert change(1, evolution_picture_url="e") == RARE  # not a champion
+    assert change(1, rarity="champion") == swapped
+    assert change(2, hero_picture_url="h") == RARE  # a hero belongs in slot 2
+    assert exported_decks(client)[0] == POPULAR
 
 
 def test_window_is_relative_to_newest_deck(client):
@@ -61,7 +78,9 @@ def test_export_contains_only_the_public_site(app, tmp_path):
         "index.html",
         "search/index.html",
         "war_decks/index.html",
+        "win_rates/index.html",
         "decks.json",
+        "win_rates.json",
         "_headers",
     }
     assert {f.rsplit(".")[-1] for f in files if f.startswith("static/")} == {

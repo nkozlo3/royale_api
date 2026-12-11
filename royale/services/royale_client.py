@@ -68,3 +68,7 @@ class RoyaleClient:
 
     def player(self, tag):
         return self._get(f"/players/{quote(tag, safe='')}")
+
+    def battle_log(self, tag):
+        """The player's last 30 to 40 battles of any kind, newest first."""
+        return self._get(f"/players/{quote(tag, safe='')}/battlelog")

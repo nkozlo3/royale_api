@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Publish the site to Netlify.
 #
-#   ./publish.sh            fetch current decks and update the live site
+#   ./publish.sh            fetch current decks and win rates (about 10 minutes)
+#                           and update the live site
 #   ./publish.sh --preview  upload the site as it is now to a separate test address
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -26,6 +27,9 @@ if [[ "${1:-}" == --preview ]]; then
   "$flask" export
   "${netlify[@]}" deploy --dir=dist --no-build
 else
+  # Crawl first: trying again after a failed sync never counts a battle twice, but
+  # after a failed crawl it would count every player's deck in the sync again.
+  "$flask" crawl
   "$flask" sync
   "$flask" export
   "${netlify[@]}" deploy --dir=dist --no-build --prod

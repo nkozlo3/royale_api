@@ -47,3 +47,32 @@ class DeckCard(db.Model):
     )
     card_id = db.Column(db.Integer, db.ForeignKey("card.id"), primary_key=True)
     slot = db.Column(db.SmallInteger, nullable=False)  # 0-7, in-game order
+
+
+class Crawl(db.Model):
+    """One run of `flask crawl`, which counts the battles in a period."""
+
+    id = db.Column(db.Integer, primary_key=True)
+    since = db.Column(db.DateTime, nullable=False)
+    until = db.Column(db.DateTime, nullable=False)  # the next crawl starts here
+    players = db.Column(db.Integer, nullable=False)  # battle logs read
+    battles = db.Column(db.Integer, nullable=False)  # including rare decks
+
+    decks = db.relationship("CrawlDeck", cascade="all, delete-orphan")
+
+
+class CrawlDeck(db.Model):
+    """How a deck did in the battles of one crawl. Unrelated to Deck."""
+
+    crawl_id = db.Column(
+        db.Integer, db.ForeignKey("crawl.id", ondelete="CASCADE"), primary_key=True
+    )
+    signature = db.Column(db.String(100), primary_key=True)  # as in Deck
+    # The most common arrangement: card ids in slot order, and the form used in
+    # each of the first three slots (0 normal, 1 evolution, 2 hero).
+    card_order = db.Column(db.String(100), nullable=False)
+    forms = db.Column(db.String(20), nullable=False)
+    tower_troop_id = db.Column(db.Integer)  # most common one
+    games = db.Column(db.Integer, nullable=False)
+    wins = db.Column(db.Integer, nullable=False)
+    players = db.Column(db.Integer, nullable=False)  # different people using it

@@ -4,7 +4,7 @@ from royale.config import load_config
 from royale.extensions import db
 
 
-@pytest.mark.parametrize("path", ["/", "/search/", "/war_decks/"])
+@pytest.mark.parametrize("path", ["/", "/search/", "/war_decks/", "/win_rates/"])
 def test_pages_render(client, path):
     assert client.get(path).status_code == 200
 

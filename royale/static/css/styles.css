@@ -108,6 +108,19 @@ button:disabled {
   margin: 0.5rem;
 }
 
+.sort {
+  margin: 0.5rem;
+  border: none;
+}
+
+.sort legend {
+  margin-inline: auto;
+}
+
+.sort label {
+  margin-inline: 0.5rem;
+}
+
 .hint {
   max-width: 40rem;
   margin-inline: auto;
@@ -155,6 +168,7 @@ a.deck:focus-visible {
   cursor: pointer;
 }
 
+.rated-deck,
 .war-deck {
   width: 100%;
   max-width: 20rem;
@@ -165,4 +179,15 @@ a.deck:focus-visible {
   grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
   max-width: 900px;
   margin: 1rem auto;
+}
+
+.footnote {
+  max-width: 40rem;
+  margin: 4rem auto 0;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.footnote li {
+  margin-bottom: 0.5rem;
 }

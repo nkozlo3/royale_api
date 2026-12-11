@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Deck Win Rates{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/win_rates_page.js') }}"></script>
+{% endblock %}
+{% block content %}
+<h1>Deck Win Rates</h1>
+<a class="button" href="{{ url_for('site.home') }}">Home</a>
+<form id="deck-search">
+  <input
+    class="card-input"
+    name="q"
+    type="text"
+    autocomplete="off"
+    aria-label="Card names"
+    placeholder="Hog Rider, !Fireball"
+  />
+  <p class="hint">
+    Separate cards with commas. Put ! before a card to leave it out.
+  </p>
+  <fieldset class="sort">
+    <legend>Sort by</legend>
+    <label><input name="sort" type="radio" value="winRate" checked /> Win rate</label>
+    <label><input name="sort" type="radio" value="usage" /> Usage rate</label>
+  </fieldset>
+  <button class="button" type="submit">Find Decks</button>
+</form>
+<p id="status" role="status"></p>
+<div id="results" class="deck-row"></div>
+<button class="button" id="more" type="button" hidden>Show More</button>
+
+{# The numbers are filled in by win_rates_page.js. #}
+<section id="method" class="footnote" hidden>
+  <h2>How these numbers are calculated</h2>
+  <ul>
+    <li>
+      They come from <b data-value="battles"></b> ranked 1v1 battles between
+      <b data-value="since"></b> and <b data-value="until"></b>, read from the
+      official Clash Royale API. No other game modes are included.
+    </li>
+    <li>
+      We read the battle logs of last season's best players, then those of their
+      opponents, and so on. This is a sample, not every battle.
+    </li>
+    <li>
+      <b>Win rate</b> is wins divided by games. <b>Usage rate</b> is the share of
+      all decks played. Both players' decks count in every battle. The few draws
+      are left out.
+    </li>
+    <li>
+      Only decks with at least <b data-value="minGames"></b> games and
+      <b data-value="minPlayers"></b> different players are listed.
+    </li>
+    <li>
+      Sorting by win rate trusts decks with more games more: it ranks each deck as
+      if it had also won <b data-value="extra"></b> and lost
+      <b data-value="extra"></b> extra games. The win rate shown is the real one.
+    </li>
+    <li>
+      A win rate also depends on who plays the deck, and on luck: with 100 games,
+      it can easily be 10 percentage points too high or too low.
+    </li>
+  </ul>
+</section>
+{% endblock %}

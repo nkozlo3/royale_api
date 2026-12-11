@@ -22,9 +22,18 @@ def load_config(instance_path):
         # How many of last season's best players worldwide it reads as well.
         # The API returns at most 1000 at once.
         "SYNC_GLOBAL_PLAYERS": 1000,
+        # How many players' battle logs `flask crawl` reads, and how fast. The
+        # API has a rate limit but does not say what it is; 20 per second is fine.
+        "CRAWL_PLAYERS": 10_000,
+        "CRAWL_REQUESTS_PER_SECOND": 20,
         # A deck nobody has used for this long is no longer "meta": searches
-        # leave it out and `flask sync` deletes it.
+        # leave it out and `flask sync` deletes it. `flask crawl` likewise deletes
+        # win rate data older than this.
         "META_WINDOW_DAYS": 30,
+        # Decks with fewer games or different players than this get no win rate:
+        # it would mostly show luck, or how good a few players are.
+        "WIN_RATE_MIN_GAMES": 100,
+        "WIN_RATE_MIN_PLAYERS": 20,
         # `flask export` refuses to build a site with fewer decks than this.
         "MIN_EXPORT_DECKS": 100,
     }
