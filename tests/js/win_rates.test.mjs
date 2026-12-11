@@ -17,8 +17,16 @@ test("rates", () => {
   assert.equal(usageRate({ games: 50 }, 100), 0.25); // 100 battles are 200 decks
 });
 
-test("sorts by win rate, trusting decks with more games more", () => {
-  assert.deepEqual(findRatedDecks(data, "", "winRate"), [PROVEN, LUCKY, POPULAR]);
+test("adjusted win rate favors decks with more games", () => {
+  assert.deepEqual(findRatedDecks(data, "", "adjusted"), [PROVEN, LUCKY, POPULAR]);
+});
+
+test("pure win rate ignores the number of games, except in a tie", () => {
+  assert.deepEqual(findRatedDecks(data, "", "pure"), [LUCKY, PROVEN, POPULAR]);
+
+  const tied = { card_ids: [1, 2], games: 200, wins: 130 };
+  const both = { cards, decks: [tied, LUCKY] }; // data has most games first
+  assert.deepEqual(findRatedDecks(both, "", "pure"), [tied, LUCKY]);
 });
 
 test("sorts by usage", () => {
@@ -26,7 +34,7 @@ test("sorts by usage", () => {
 });
 
 test("filters by cards and leaves the data alone", () => {
-  assert.deepEqual(findRatedDecks(data, "hog rider", "winRate"), [PROVEN, LUCKY]);
+  assert.deepEqual(findRatedDecks(data, "hog rider", "pure"), [LUCKY, PROVEN]);
   assert.deepEqual(findRatedDecks(data, "hog rider, !prince", "usage"), [PROVEN]);
   assert.deepEqual(data.decks, [POPULAR, PROVEN, LUCKY]);
 });

@@ -7,7 +7,8 @@ A site for finding Clash Royale decks that top players actually use.
 - **Finish Your War Decks**: build four decks that share no cards. Pick the cards
   you want and fill the rest from meta decks, or paste a deck link from the game.
 - **Deck Win Rates**: how often decks are played and won in ranked battles, by many
-  more players. Sort by win rate or usage, and filter by cards.
+  more players. Sort by usage, by win rate favoring decks with more games, or by pure
+  win rate, and filter by cards.
 
 Slot 1 of a deck shows an evolution and slot 2 a hero. Slot 3 shows an evolution,
 or a hero if the card has no evolution.

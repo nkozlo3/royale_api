@@ -118,6 +118,7 @@ button:disabled {
 }
 
 .sort label {
+  display: inline-block;
   margin-inline: 0.5rem;
 }
 
@@ -179,6 +180,15 @@ a.deck:focus-visible {
   grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
   max-width: 900px;
   margin: 1rem auto;
+}
+
+.notice {
+  max-width: 40rem;
+  margin: 1rem auto;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--brown);
+  background-color: var(--cream);
+  color: var(--ink);
 }
 
 .footnote {

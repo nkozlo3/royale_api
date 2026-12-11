@@ -20,12 +20,21 @@
   </p>
   <fieldset class="sort">
     <legend>Sort by</legend>
-    <label><input name="sort" type="radio" value="winRate" checked /> Win rate</label>
     <label><input name="sort" type="radio" value="usage" /> Usage rate</label>
+    <label>
+      <input name="sort" type="radio" value="adjusted" checked />
+      Win rate (favors decks with more games)
+    </label>
+    <label><input name="sort" type="radio" value="pure" /> Pure win rate</label>
   </fieldset>
   <button class="button" type="submit">Find Decks</button>
 </form>
 <p id="status" role="status"></p>
+<p id="pure-note" class="notice" hidden>
+  <b>Take this order with a grain of salt.</b> It ignores how many games a deck has.
+  Decks with few games can be at the top because of luck or a few very good players,
+  so check the number of games below each deck.
+</p>
 <div id="results" class="deck-row"></div>
 <button class="button" id="more" type="button" hidden>Show More</button>
 
@@ -52,9 +61,11 @@
       <b data-value="minPlayers"></b> different players are listed.
     </li>
     <li>
-      Sorting by win rate trusts decks with more games more: it ranks each deck as
-      if it had also won <b data-value="extra"></b> and lost
-      <b data-value="extra"></b> extra games. The win rate shown is the real one.
+      <b>Win rate (favors decks with more games)</b> ranks each deck as if it had also
+      won <b data-value="extra"></b> and lost <b data-value="extra"></b> extra games.
+      This matters most for decks with few games, whose win rate is the least certain.
+      <b>Pure win rate</b> ranks by win rate alone. The win rate shown is always the
+      real one.
     </li>
     <li>
       A win rate also depends on who plays the deck, and on luck: with 100 games,

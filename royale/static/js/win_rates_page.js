@@ -9,6 +9,7 @@ const form = document.getElementById("deck-search");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
 const more = document.getElementById("more");
+const pureNote = document.getElementById("pure-note");
 
 const percent = (value, digits) =>
   value.toLocaleString(undefined, {
@@ -65,6 +66,7 @@ function setUp(data) {
     } catch (error) {
       status.textContent = error.message;
     }
+    pureNote.hidden = form.elements.sort.value !== "pure" || !remaining.length;
     showMore();
   }
 
