@@ -1,0 +1,20 @@
+{# Card search box shared by the search and war deck pages. #}
+<form id="deck-search">
+  <input
+    class="card-input"
+    name="q"
+    type="text"
+    autocomplete="off"
+    aria-label="Card names"
+    placeholder="Hog Rider, !Fireball"
+  />
+  <p class="hint">
+    Separate cards with commas. Put ! before a card to leave it out.
+  </p>
+  <label class="toggle">
+    <input name="popular" type="checkbox" /> Most popular first
+  </label>
+  <button class="button" type="submit">{{ submit_label }}</button>
+</form>
+<p id="status" role="status"></p>
+<div id="results" class="deck-row"></div>

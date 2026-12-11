@@ -1,5 +1,15 @@
+.git
+.env
+temporary_api_token.txt
+example_card_response_crAPI.txt
+ClashRoyaleAPI_docs/
 __pycache__
 *.pyc
-.env
+.pytest_cache
+instance
+dist
+.netlify
 tests
+venv
+.venv
 .vscode

@@ -3,33 +3,46 @@ services:
     image: mysql:8.0
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: ${DB_NAME:-royale}
+      MYSQL_USER: ${DB_USER:-royale}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 1m10s
-      timeout: 10s
-      retries: 5
-      start_period: 10s
+      # TCP, because MySQL only listens on the socket while initialising.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
 
   web:
     build: .
+    image: royale-decks
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "8080:8080"
-    env_file:
-      - .env
-    environment:
+    environment: &app-environment
       DB_HOST: db
-    volumes:
-      - .:/app
-  
+      DB_NAME: ${DB_NAME:-royale}
+      DB_USER: ${DB_USER:-royale}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      ROYALE_API_KEY: ${ROYALE_API_KEY:-}
+      ROYALE_API_URL: ${ROYALE_API_URL:-}
+
+  # Refreshes cards and decks daily; retries after 5 minutes if that fails.
+  sync:
+    image: royale-decks
+    restart: unless-stopped
+    init: true
+    depends_on:
+      - web
+    environment: *app-environment
+    command: sh -c "while true; do flask sync && sleep 86400 || sleep 300; done"
+
 volumes:
   db-data:

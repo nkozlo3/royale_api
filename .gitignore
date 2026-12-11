@@ -1,5 +1,20 @@
+# Secrets and local state
 .env
-mydata.sql
-postgres_dump.sql
-/routes/__pycache__/*
-pop_database.py
+temporary_api_token.txt
+example_card_response_crAPI.txt
+ClashRoyaleAPI_docs/
+instance/
+
+# Exported site and link to the Netlify project
+dist/
+.netlify/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+
+# Database dumps
+*.sql

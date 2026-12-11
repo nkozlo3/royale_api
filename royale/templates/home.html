@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Clash Royale Deck Creator</h1>
+<a class="button" href="{{ url_for('site.search') }}">Find Meta Decks</a>
+<a class="button" href="{{ url_for('site.war_decks') }}">Finish Your War Decks</a>
+{% endblock %}

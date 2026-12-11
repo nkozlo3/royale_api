@@ -1,0 +1,45 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from sqlalchemy import URL
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_config(instance_path):
+    """Build the app config from the environment (and .env, if present)."""
+    load_dotenv(PROJECT_ROOT / ".env")
+    return {
+        "SQLALCHEMY_DATABASE_URI": _database_uri(instance_path),
+        # MySQL drops idle connections; check them before use.
+        "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},
+        "ROYALE_API_KEY": os.getenv("ROYALE_API_KEY"),
+        "ROYALE_API_URL": os.getenv("ROYALE_API_URL")
+        or "https://api.clashroyale.com/v1",
+        # Countries whose Path of Legends leaderboards `flask sync` reads.
+        "SYNC_LOCATION_IDS": [57000122, 57000249],
+        # How many of last season's best players worldwide it reads as well.
+        # The API returns at most 1000 at once.
+        "SYNC_GLOBAL_PLAYERS": 1000,
+        # A deck nobody has used for this long is no longer "meta": searches
+        # leave it out and `flask sync` deletes it.
+        "META_WINDOW_DAYS": 30,
+        # `flask export` refuses to build a site with fewer decks than this.
+        "MIN_EXPORT_DECKS": 100,
+    }
+
+
+def _database_uri(instance_path):
+    if url := os.getenv("DATABASE_URL"):
+        return url
+    if host := os.getenv("DB_HOST"):
+        return URL.create(
+            "mysql+pymysql",
+            username=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD"),
+            host=host,
+            database=os.getenv("DB_NAME"),
+        )
+    Path(instance_path).mkdir(parents=True, exist_ok=True)
+    return f"sqlite:///{Path(instance_path) / 'royale.db'}"
