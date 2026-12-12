@@ -5,9 +5,9 @@ import { copyDeckUrl, isDeckLink, parseDeckLink } from "./deck_link.js";
 import { DECK_SIZE, searchDecks } from "./deck_search.js";
 import { setUpDeckSearch } from "./deck_search_form.js";
 import { cardImage, deckLink, slotName } from "./deck_view.js";
+import { element } from "./dom.js";
+import { cardsIn, emptyDeck, loadWarDecks, saveWarDecks } from "./war_deck_store.js";
 
-const DECK_COUNT = 4;
-const STORAGE_KEY = "warDecks";
 const TOAST_MS = 10_000;
 
 const container = document.getElementById("war-decks");
@@ -15,8 +15,8 @@ const toast = document.getElementById("toast");
 
 let data; // see data.js
 let cards; // data.cards
-// The war decks: [{ cardIds: [id or null, x8], towerTroopId }, x4]. A deck is
-// replaced and never modified, so that undoing only takes the previous array.
+// The war decks, see war_deck_store.js. A deck is replaced and never modified, so
+// that undoing only takes the previous array.
 let decks;
 let views; // one { render, focusSlot } per deck
 let suggestions; // see setUpDeckSearch
@@ -24,40 +24,11 @@ let openPicker; // see createCardPicker
 
 // --- State ---
 
-const emptyDeck = () => ({ cardIds: Array(DECK_SIZE).fill(null), towerTroopId: null });
-
-function loadDecks() {
-  let saved = [];
-  try {
-    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
-  } catch {
-    // Unreadable or blocked storage: start with empty decks.
-  }
-  return Array.from({ length: DECK_COUNT }, (_, i) => {
-    const deck = emptyDeck();
-    deck.towerTroopId = saved[i]?.towerTroopId ?? null;
-    deck.cardIds = deck.cardIds.map((_, slot) => {
-      const id = saved[i]?.cardIds?.[slot];
-      return cards.has(id) ? id : null;
-    });
-    return deck;
-  });
-}
-
-function saveDecks() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(decks));
-  } catch {
-    // The page still works, the decks just won't be remembered.
-  }
-}
-
-const cardsIn = (deck) => deck.cardIds.filter((id) => id !== null);
 const usedCards = (except) => decks.filter((d) => d !== except).flatMap(cardsIn);
 
 function setDecks(newDecks) {
   decks = newDecks;
-  saveDecks();
+  saveWarDecks(decks);
   for (const view of views) view.render();
   suggestions.refresh();
 }
@@ -111,13 +82,6 @@ toast.querySelector("button").addEventListener("click", () => {
 });
 
 // --- Decks ---
-
-function element(tag, className, ...children) {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.append(...children);
-  return node;
-}
 
 function makeButton(text, className, onClick) {
   const button = element("button", className, text);
@@ -274,7 +238,7 @@ function suggestedDeck(deck) {
 try {
   data = await loadData();
   cards = data.cards;
-  decks = loadDecks();
+  decks = loadWarDecks(cards);
   openPicker = createCardPicker(cards);
   container.replaceChildren();
   views = decks.map((_, index) => createDeckView(index));

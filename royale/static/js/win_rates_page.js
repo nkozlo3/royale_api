@@ -1,6 +1,7 @@
 import { createCardFilter } from "./card_filter.js";
 import { loadWinRates } from "./data.js";
 import { deckLink } from "./deck_view.js";
+import { element, longDate, percent } from "./dom.js";
 import { countDecks, createResultsList } from "./results_list.js";
 import { EXTRA_WINS, findRatedDecks, likelyRange, usageRate, winRate } from "./win_rates.js";
 
@@ -12,21 +13,6 @@ const form = document.getElementById("deck-search");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
 const pureNote = document.getElementById("pure-note");
-
-const percent = (value, digits) =>
-  value.toLocaleString(undefined, {
-    style: "percent",
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
-const date = (value) => new Date(value).toLocaleDateString(undefined, { dateStyle: "long" });
-
-function element(tag, className, ...children) {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.append(...children);
-  return node;
-}
 
 /** Bar from the lowest to the highest likely win rate, with a mark at the real one. */
 function rangeBar(deck) {
@@ -70,14 +56,14 @@ function ratedDeck(deck, rank, data) {
 function explain(data) {
   const values = {
     battles: data.battles.toLocaleString(),
-    since: date(data.since),
-    until: date(data.until),
+    since: longDate(data.since),
+    until: longDate(data.until),
     minGames: data.min_games,
     minPlayers: data.min_players,
     extra: EXTRA_WINS,
   };
-  for (const element of document.querySelectorAll("#method [data-value]")) {
-    element.textContent = values[element.dataset.value];
+  for (const value of document.querySelectorAll("#method [data-value]")) {
+    value.textContent = values[value.dataset.value];
   }
   document.getElementById("method").hidden = false;
 }

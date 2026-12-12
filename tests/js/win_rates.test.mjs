@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { cardPictureUrl } from "../../royale/static/js/deck_view.js";
+import { readSearchUrl, searchUrl } from "../../royale/static/js/search_url.js";
 import {
+  cardUsage,
   findRatedDecks,
   likelyRange,
+  separateDecks,
   usageRate,
   winRate,
 } from "../../royale/static/js/win_rates.js";
@@ -62,4 +65,30 @@ test("shows the forms a deck really uses instead of guessing from the slot", () 
   assert.deepEqual(shown(["evolution", "hero", "hero"]), ["evo", "hero", "hero", "normal"]);
   assert.deepEqual(shown(["evolution", null, "evolution"]), ["evo", "normal", "evo", "normal"]);
   assert.deepEqual(shown(undefined), ["evo", "hero", "evo", "normal"]);
+});
+
+test("card usage is the share of games, most used first", () => {
+  const usage = cardUsage([
+    { card_ids: [1, 2], games: 100 },
+    { card_ids: [2, 3], games: 300 },
+  ]);
+  assert.deepEqual(usage, [
+    { id: 2, share: 1 },
+    { id: 3, share: 0.75 },
+    { id: 1, share: 0.25 },
+  ]);
+});
+
+test("separate decks share no cards", () => {
+  const [a, b, c, d] = [[1, 2], [2, 3], [3, 4], [5, 6]].map((card_ids) => ({ card_ids }));
+  assert.deepEqual(separateDecks([a, b, c, d], 4), [a, c, d]);
+  assert.deepEqual(separateDecks([a, b, c, d], 2), [a, c]);
+});
+
+test("the address of the search page keeps the chosen cards", () => {
+  assert.equal(searchUrl({ include: [], exclude: [] }), "/search/");
+  const selection = { include: [1, 2], exclude: [3] };
+  assert.equal(searchUrl(selection), "/search/?with=1-2&without=3");
+  assert.deepEqual(readSearchUrl("?with=1-2&without=3"), selection);
+  assert.deepEqual(readSearchUrl(""), { include: [], exclude: [] });
 });

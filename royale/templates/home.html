@@ -1,8 +1,59 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/home_page.js') }}"></script>
+{% endblock %}
 {% block content %}
-<h1>Clash Royale Deck Creator</h1>
-<a class="button" href="{{ url_for('site.search') }}">Find Meta Decks</a>
-<a class="button" href="{{ url_for('site.war_decks') }}">Finish Your War Decks</a>
-<a class="button" href="{{ url_for('site.win_rates') }}">Deck Win Rates</a>
+<div class="hero">
+  <section class="hero-start">
+    <h1>Find your next Clash&nbsp;Royale deck</h1>
+    <p class="lead">
+      Start with a card you like and see the decks top players use it in.
+    </p>
+    {# The button works without JavaScript and while the cards are loading. #}
+    <form id="start" action="{{ url_for('site.search') }}">
+      {% include "_card_filter.html" %}
+      <button class="button primary" type="submit">Find Decks</button>
+    </form>
+  </section>
+
+  <section class="leaderboard" data-live>
+    <div class="section-head">
+      <h2>Top win rates</h2>
+      <a href="{{ url_for('site.win_rates') }}">See all decks</a>
+    </div>
+    <ol id="top-decks">
+      {% for _ in range(5) %}<li class="top-deck placeholder" aria-hidden="true"></li>{% endfor %}
+    </ol>
+    <p class="hint" id="source">Loading decks…</p>
+  </section>
+</div>
+
+<section data-live>
+  <h2>Most used cards</h2>
+  <p class="hint">
+    Select a card to see its decks. The percentage is the share of games it is in,
+    counting the decks on the <a href="{{ url_for('site.win_rates') }}">Win Rates</a> page.
+  </p>
+  <ul id="top-cards">
+    {% for _ in range(10) %}<li class="top-card placeholder" aria-hidden="true"></li>{% endfor %}
+  </ul>
+</section>
+
+<section class="war-preview">
+  <div>
+    <h2>Four war decks, no shared cards</h2>
+    <p class="lead">
+      Choose the cards you want to play and fill the rest with meta decks. Your decks
+      are saved in this browser.
+    </p>
+    <a class="button primary" id="war-link" href="{{ url_for('site.war_decks') }}">Build War Decks</a>
+  </div>
+  <div data-live>
+    <p class="hint" id="war-caption">Loading decks…</p>
+    <div id="war-preview-decks">
+      {% for _ in range(4) %}<div class="mini-deck placeholder" aria-hidden="true"></div>{% endfor %}
+    </div>
+  </div>
+</section>
 {% endblock %}

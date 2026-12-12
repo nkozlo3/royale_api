@@ -1,6 +1,7 @@
 import { createCardFilter } from "./card_filter.js";
 import { searchDecks } from "./deck_search.js";
 import { deckLink } from "./deck_view.js";
+import { longDate } from "./dom.js";
 import { countDecks, createResultsList } from "./results_list.js";
 
 /**
@@ -8,11 +9,18 @@ import { countDecks, createResultsList } from "./results_list.js";
  *   usedIds      called on every search; ids of cards that are in the war decks and
  *                must not appear in the results
  *   createItem   makes the element for a deck
+ *   selection    cards to start with, { include, exclude }
+ *   onSearch     called with the chosen cards on every search
  * Returns { refresh }, to call when the used cards have changed.
  */
 export function setUpDeckSearch(
   data,
-  { usedIds = () => [], createItem = (deck) => deckLink(deck, data.cards) } = {}
+  {
+    usedIds = () => [],
+    createItem = (deck) => deckLink(deck, data.cards),
+    selection = {},
+    onSearch = () => {},
+  } = {}
 ) {
   const form = document.getElementById("deck-search");
   const status = document.getElementById("status");
@@ -26,6 +34,7 @@ export function setUpDeckSearch(
 
   function search(options) {
     const { include, exclude } = filter.selection();
+    onSearch({ include, exclude });
     const popular = form.elements.order.value === "popular";
     shuffleButton.disabled = popular;
     try {
@@ -55,6 +64,7 @@ export function setUpDeckSearch(
     search();
   });
   for (const option of form.elements.order) option.addEventListener("change", () => search());
+  filter.select(selection);
   search();
   return { refresh: () => search({ keepLength: true }) };
 }
@@ -62,6 +72,5 @@ export function setUpDeckSearch(
 function message(decks, updatedAt) {
   if (!updatedAt) return "There are no decks in the database yet.";
   if (!decks.length) return "No meta deck matches. Try fewer cards.";
-  const date = new Date(updatedAt).toLocaleDateString(undefined, { dateStyle: "long" });
-  return `${countDecks(decks.length)}, updated ${date}. Select one to open it in the game.`;
+  return `${countDecks(decks.length)}, updated ${longDate(updatedAt)}. Select one to open it in the game.`;
 }

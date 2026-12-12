@@ -45,3 +45,29 @@ export function findRatedDecks(data, filter, sort) {
     (a, b) => key(b) - key(a)
   );
 }
+
+/** Cards as { id, share }, most used first: the share of the games of `decks`. */
+export function cardUsage(decks) {
+  const games = new Map();
+  let total = 0;
+  for (const deck of decks) {
+    total += deck.games;
+    for (const id of deck.card_ids) games.set(id, (games.get(id) ?? 0) + deck.games);
+  }
+  return [...games]
+    .map(([id, count]) => ({ id, share: count / total }))
+    .sort((a, b) => b.share - a.share);
+}
+
+/** Up to `count` decks that share no cards, preferring those that come first. */
+export function separateDecks(decks, count) {
+  const used = new Set();
+  const separate = [];
+  for (const deck of decks) {
+    if (separate.length === count) break;
+    if (deck.card_ids.some((id) => used.has(id))) continue;
+    separate.push(deck);
+    for (const id of deck.card_ids) used.add(id);
+  }
+  return separate;
+}

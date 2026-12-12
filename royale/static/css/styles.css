@@ -248,6 +248,7 @@ button:disabled {
   margin: 0.5rem 0;
   color: var(--muted);
   font-size: 0.95rem;
+  text-wrap: balance;
 }
 
 #status {
@@ -735,6 +736,286 @@ a.deck img {
   border-color: var(--accent);
   background-color: var(--accent);
   color: var(--on-accent);
+}
+
+/* Home */
+
+.hero {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  padding-block: 1rem 0.5rem;
+}
+
+.hero > *,
+.war-preview > * {
+  min-width: 0;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4rem);
+  line-height: 1.05;
+}
+
+.lead {
+  max-width: 34rem;
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-size: 1.15rem;
+}
+
+#start {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  max-width: 36rem;
+}
+
+#start .card-filter {
+  grid-column: auto;
+}
+
+#start .chips {
+  order: 1;
+}
+
+#start .card-input {
+  max-width: none;
+  min-height: 3.25rem;
+}
+
+#start .button {
+  height: 3.25rem;
+  margin: 0;
+}
+
+@media (max-width: 26rem) {
+  #start {
+    grid-template-columns: 1fr;
+  }
+
+  #start .chips {
+    order: 0; /* above the button */
+  }
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.section-head h2 {
+  margin: 0 0 0.75rem;
+}
+
+.leaderboard {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--panel);
+}
+
+.leaderboard .hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
+
+#top-decks,
+#top-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phones: the cards of a deck below its rank and win rate. */
+.top-deck {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 5.75rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.top-deck .deck {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(8, 1fr);
+  padding: 0;
+  border-color: transparent;
+  border-radius: 8px;
+  background: none;
+}
+
+.top-deck .deck:hover {
+  border-color: var(--accent);
+}
+
+.top-deck .rate {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.top-deck .rate b {
+  font-size: 1.35rem;
+}
+
+.top-deck small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+@media (min-width: 38rem) {
+  .top-deck {
+    grid-template-columns: auto 1fr 5.5rem;
+    min-height: 4.75rem;
+    padding-block: 0.25rem;
+  }
+
+  .top-deck .deck {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .top-deck .rate {
+    display: block;
+    line-height: 1.2;
+    text-align: right;
+  }
+
+  .top-deck .rate small {
+    display: block;
+  }
+}
+
+#top-cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+  margin-top: 1rem;
+}
+
+.top-card {
+  min-width: 0;
+}
+
+.top-card.placeholder {
+  aspect-ratio: 3 / 5;
+  border-radius: 8px;
+  background-color: var(--panel);
+}
+
+.top-card .card-tile {
+  height: 100%;
+  text-align: center;
+  text-decoration: none;
+}
+
+.top-card .card-tile:hover {
+  border-color: var(--accent);
+  background-color: var(--raised);
+}
+
+.top-card .card-tile img {
+  max-width: 9.5rem;
+}
+
+.top-card small {
+  margin-top: auto;
+  padding-top: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.war-preview {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  margin-top: 3.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--panel);
+}
+
+.war-preview h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.4rem, 1.2rem + 1vw, 1.9rem);
+}
+
+.war-preview .hint {
+  margin: 0 0 0.6rem;
+}
+
+#war-preview-decks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.mini-deck {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--page);
+}
+
+.mini-deck.placeholder {
+  aspect-ratio: 5 / 3;
+}
+
+.mini-deck img,
+.mini-slot {
+  width: 100%;
+  aspect-ratio: 5 / 6;
+}
+
+.mini-deck img {
+  display: block;
+  object-fit: contain;
+  transform: scale(1.12);
+}
+
+.mini-slot {
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    grid-template-columns: 1fr 1.25fr;
+    padding-block: 2rem 1rem;
+  }
+
+  #top-cards {
+    grid-template-columns: repeat(10, 1fr);
+  }
+
+  .war-preview {
+    grid-template-columns: 1fr 1.6fr;
+    gap: 2.5rem;
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .top-deck {
+    min-height: clamp(5.5rem, 6.5vw, 6.8rem); /* about as high as with its cards */
+  }
+
+  #war-preview-decks {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 /* Card picker */

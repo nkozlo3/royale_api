@@ -20,8 +20,10 @@ function smallPicture(card) {
  *
  * Typing also understands commas, and ! in front of a card to leave it out.
  *
- * Returns { selection, addTyped }. `selection()` gives { include, exclude } with
- * card ids; `addTyped()` adds what is still in the text box, without `onChange`.
+ * Returns these functions, which don't call `onChange`:
+ *   selection()   the chosen cards as { include, exclude }, with card ids
+ *   select(...)   choose these cards instead; ids that don't exist are ignored
+ *   addTyped()    add what is still in the text box; false if it is not a card
  */
 export function createCardFilter(form, cards, onChange) {
   const root = form.querySelector(".card-filter");
@@ -235,8 +237,14 @@ export function createCardFilter(form, cards, onChange) {
       const ids = (excluded) => [...chosen].filter(([, e]) => e === excluded).map(([id]) => id);
       return { include: ids(false), exclude: ids(true) };
     },
+    select({ include = [], exclude = [] }) {
+      chosen.clear();
+      for (const id of include) if (cards.has(id)) chosen.set(id, false);
+      for (const id of exclude) if (cards.has(id)) chosen.set(id, true);
+      renderChips();
+    },
     addTyped() {
-      if (!input.value.trim()) return;
+      if (!input.value.trim()) return true;
       const { found, problem } = addNames(input.value);
       if (found) {
         input.value = "";
@@ -244,6 +252,7 @@ export function createCardFilter(form, cards, onChange) {
       }
       showNote(problem);
       close();
+      return !problem;
     },
   };
 }
