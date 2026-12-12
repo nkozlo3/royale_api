@@ -139,6 +139,7 @@ royale/
     win_rates.js      calculating and sorting by win and usage rate
     card_lookup.js    matching typed names to cards
     card_filter.js    choosing cards to search for or leave out
+    card_picker.js    choosing the card for a war deck slot
     deck_link.js      reading and creating deck links
     deck_view.js      drawing decks, including which slot shows which form
     *_page.js         one per page

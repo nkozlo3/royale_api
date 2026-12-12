@@ -1,5 +1,4 @@
-{# Deck search shared by the search and war deck pages. With `search_at_once`, the
-   page searches as soon as it has the decks, so show that something is coming. #}
+{# Deck search shared by the search and war deck pages. See deck_search_form.js. #}
 <form id="deck-search" class="toolbar">
   {% include "_card_filter.html" %}
   <fieldset class="segments">
@@ -7,12 +6,11 @@
     <label><input name="order" type="radio" value="random" checked /> <span>Random</span></label>
     <label><input name="order" type="radio" value="popular" /> <span>Most popular</span></label>
   </fieldset>
-  <button class="button primary" type="submit">{{ submit_label }}</button>
+  <button class="button primary" type="submit">Shuffle</button>
 </form>
-<p id="status" role="status">{% if search_at_once %}Loading decks…{% endif %}</p>
+<p id="status" role="status" tabindex="-1">Loading decks…</p>
 <div id="results" class="deck-row">
-  {% if search_at_once %}
+  {# Placeholders until the decks are there. #}
   {% for _ in range(15) %}<div class="deck placeholder" aria-hidden="true"></div>{% endfor %}
-  {% endif %}
 </div>
 <button class="button" id="more" type="button" hidden>Show More</button>

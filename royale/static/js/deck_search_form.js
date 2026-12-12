@@ -4,25 +4,43 @@ import { deckLink } from "./deck_view.js";
 import { countDecks, createResultsList } from "./results_list.js";
 
 /**
- * Wire up the form in _deck_search_form.html. `excludedIds` is called on every
- * search and returns ids of cards that must not appear in the results.
+ * Wire up the form in _deck_search_form.html and show the first decks.
+ *   usedIds      called on every search; ids of cards that are in the war decks and
+ *                must not appear in the results
+ *   createItem   makes the element for a deck
+ * Returns { refresh }, to call when the used cards have changed.
  */
-export function setUpDeckSearch(data, excludedIds = () => []) {
+export function setUpDeckSearch(
+  data,
+  { usedIds = () => [], createItem = (deck) => deckLink(deck, data.cards) } = {}
+) {
   const form = document.getElementById("deck-search");
   const status = document.getElementById("status");
-  const showDecks = createResultsList((deck) => deckLink(deck, data.cards));
-  const filter = createCardFilter(form, data.cards, search);
+  const shuffleButton = form.querySelector("[type=submit]");
+  const showDecks = createResultsList(createItem);
+  const filter = createCardFilter(form, data.cards, () => search());
 
-  function search() {
+  // Shuffled only on request, so that decks keep their place when filters change.
+  const shuffle = () => searchDecks(data, { limit: Infinity });
+  let shuffled = shuffle();
+
+  function search(options) {
     const { include, exclude } = filter.selection();
+    const popular = form.elements.order.value === "popular";
+    shuffleButton.disabled = popular;
     try {
-      const decks = searchDecks(data, {
-        include,
-        exclude: [...exclude, ...excludedIds()],
-        popular: form.elements.order.value === "popular",
-        limit: Infinity,
-      });
-      showDecks(decks);
+      const used = new Set(usedIds());
+      const conflicts = include.filter((id) => used.has(id));
+      if (conflicts.length) {
+        const names = conflicts.map((id) => data.cards.get(id).name).join(", ");
+        throw new Error(`Already in your war decks: ${names}.`);
+      }
+      const decks = searchDecks(
+        { cards: data.cards, decks: popular ? data.decks : shuffled },
+        // `popular` keeps the order of the decks it is given.
+        { include, exclude: [...exclude, ...used], popular: true, limit: Infinity }
+      );
+      showDecks(decks, options);
       status.textContent = message(decks, data.updatedAt);
     } catch (error) {
       showDecks([]);
@@ -33,10 +51,12 @@ export function setUpDeckSearch(data, excludedIds = () => []) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     filter.addTyped();
+    shuffled = shuffle();
     search();
   });
-  for (const option of form.elements.order) option.addEventListener("change", search);
-  return form;
+  for (const option of form.elements.order) option.addEventListener("change", () => search());
+  search();
+  return { refresh: () => search({ keepLength: true }) };
 }
 
 function message(decks, updatedAt) {

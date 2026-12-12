@@ -251,6 +251,7 @@ button:disabled {
 }
 
 #status {
+  outline: none;
   margin: 1rem 0;
   color: var(--muted);
 }
@@ -552,31 +553,360 @@ a.deck img {
   transform: scale(1.15);
 }
 
-.slot {
-  padding: 0.2rem;
-  border: none;
-  background: none;
-  cursor: pointer;
+/* War decks */
+
+#war-decks {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
-.slot img[src$="blank_slot.png"] {
-  opacity: 0.35;
-  filter: grayscale(1);
+@media (min-width: 38rem) {
+  #war-decks {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 72rem) {
+  #war-decks {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .war-deck {
   min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--panel);
+}
+
+.war-deck.placeholder {
+  height: 21rem;
+}
+
+.war-deck-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.war-deck-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.war-deck-count {
+  flex: 1;
+  color: var(--muted);
 }
 
 .war-deck .deck {
-  margin-block: 0.5rem;
+  gap: 0.35rem;
+  margin-block: 0.5rem 0.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.slot {
+  aspect-ratio: 5 / 6;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.slot img {
+  transform: scale(1.15);
+}
+
+.slot:hover {
+  border-color: var(--accent);
+}
+
+.slot.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--control-line);
+}
+
+.slot.empty::before {
+  content: "+";
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.slot.empty small {
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  line-height: 1.1;
+}
+
+.slot.empty:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.war-deck-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.war-deck .button {
+  margin: 0;
+}
+
+.button.quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.button.quiet:hover:enabled {
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.war-deck-status {
+  margin: 0.5rem 0 0;
+  color: var(--without);
+}
+
+.war-deck-status:empty {
+  display: none;
+}
+
+.suggested-deck {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--panel);
+}
+
+.suggested-deck .deck {
+  border-color: transparent;
+}
+
+.suggested-deck .deck:hover {
+  border-color: var(--accent);
+}
+
+.use-decks {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem 0.75rem;
+}
+
+.use-decks span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.use-deck {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Decks that are still empty */
+.use-deck.free {
+  border-color: var(--accent-fill);
+  background-color: var(--raised);
+  color: var(--text);
+}
+
+.use-deck:hover {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Card picker */
+
+#picker {
+  width: min(56rem, 100% - 2rem);
+  max-width: none;
+  height: min(46rem, 100dvh - 2rem);
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background-color: var(--panel);
+  color: var(--text);
+}
+
+#picker[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#picker::backdrop {
+  background-color: rgb(4 7 11 / 0.75);
+}
+
+html:has(#picker[open]) {
+  overflow: hidden;
+}
+
+.picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.picker-head h2 {
+  flex: 1 1 calc(100% - 16rem); /* only the buttons fit next to it */
+  margin: 0;
+  outline: none;
+  font-size: 1.15rem;
+}
+
+.picker-head .button {
+  margin: 0;
+}
+
+.picker-head .card-input {
+  flex: 1 1 14rem;
+  max-width: none;
+}
+
+#rarities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+#rarities button {
+  min-height: 2.75rem;
+  padding-inline: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+#rarities button:hover {
+  color: var(--text);
+}
+
+#rarities button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background-color: var(--raised);
+  color: var(--text);
 }
 
 #picker-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-  max-width: 60rem;
-  margin-block: 1rem;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
+}
+
+#picker-cards h3 {
+  grid-column: 1 / -1;
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.card-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0.35rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.card-tile img {
+  width: 100%;
+  max-width: 5.5rem;
+  aspect-ratio: 5 / 6;
+  object-fit: contain;
+}
+
+.card-tile:hover:enabled {
+  border-color: var(--accent);
+  background-color: var(--raised);
+}
+
+.card-tile:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+
+.card-tile:disabled img {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.card-tile small {
+  color: var(--accent);
+}
+
+/* Message with an undo button */
+
+html:has(#toast:not([hidden])) {
+  scroll-padding-bottom: 5.5rem;
+}
+
+#toast {
+  position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--accent-fill);
+  border-radius: var(--radius);
+  background-color: var(--raised);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.6);
+  transform: translateX(-50%);
+}
+
+#toast p,
+#toast .button {
+  margin: 0;
 }
 
 /* Decks with a win rate */

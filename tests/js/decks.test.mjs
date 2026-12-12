@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { copyDeckUrl, isDeckLink, parseDeckLink } from "../../royale/static/js/deck_link.js";
-import { cardPictureUrl } from "../../royale/static/js/deck_view.js";
+import { cardPictureUrl, slotName, suitsSlot } from "../../royale/static/js/deck_view.js";
 
 const IDS = [26000004, 26000062, 26000036, 28000009, 26000046, 26000042, 28000008, 26000050];
 const LINK =
@@ -46,4 +46,19 @@ test("slots 1 to 3 show evolution, hero, evolution", () => {
     shown(card({ ...evolution, ...hero })),
     ["evo", "hero", "evo", "normal", "normal", "normal"]
   );
+});
+
+test("the first three slots are for special cards", () => {
+  assert.deepEqual([0, 1, 2, 3, 7].map(slotName), [
+    "Evolution",
+    "Hero",
+    "Evolution or Hero",
+    "",
+    "",
+  ]);
+  const suited = (card) => [0, 1, 2, 3].map((slot) => suitsSlot(card, slot));
+  assert.deepEqual(suited({ evolution_picture_url: "evo" }), [true, false, true, false]);
+  assert.deepEqual(suited({ hero_picture_url: "hero" }), [false, true, true, false]);
+  assert.deepEqual(suited({ rarity: "champion" }), [false, true, true, false]);
+  assert.deepEqual(suited({ rarity: "common" }), [false, false, false, false]);
 });

@@ -4,6 +4,18 @@ import { copyDeckUrl } from "./deck_link.js";
 // preference. The third slot accepts both; later slots have no special forms.
 const SLOT_FORMS = [["evolution"], ["hero"], ["evolution", "hero"]];
 
+const FORM_NAMES = { evolution: "Evolution", hero: "Hero" };
+
+/** What a slot (0-7) is for, like "Evolution or Hero", or "" if for any card. */
+export const slotName = (slot) =>
+  (SLOT_FORMS[slot] ?? []).map((form) => FORM_NAMES[form]).join(" or ");
+
+/** Whether a card makes use of a special slot. Champions go where heroes go. */
+export const suitsSlot = (card, slot) =>
+  (SLOT_FORMS[slot] ?? []).some(
+    (form) => card[`${form}_picture_url`] || (form === "hero" && card.rarity === "champion")
+  );
+
 /**
  * Picture of a card as it would appear in the given slot (0-7) of a deck. If it
  * is known which forms the deck uses, `forms` lists them for the first slots.

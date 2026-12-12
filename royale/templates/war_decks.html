@@ -4,31 +4,49 @@
 <script type="module" src="{{ url_for('static', filename='js/war_decks_page.js') }}"></script>
 {% endblock %}
 {% block content %}
-<section id="builder">
-  <h1>Finish Your War Decks</h1>
-  <p class="hint">
-    Pick the cards you want, then fill the rest of a deck with a meta deck. To
-    use a deck you already have, paste its link from the game. No card is used in
-    more than one deck. Slot 1 is for an evolution, slot 2 for a hero and slot 3
-    for either.
-  </p>
-  <div id="war-decks" class="deck-row"></div>
+<h1>Finish Your War Decks</h1>
+<p class="hint">
+  Build four decks that share no cards. Select a slot to choose a card, then let Fill
+  Deck complete it with a meta deck. To use a deck you already have, paste its link
+  from the game.
+</p>
+<div id="war-decks">
+  {# Placeholders until war_decks_page.js has the decks. #}
+  {% for _ in range(4) %}<div class="war-deck placeholder" aria-hidden="true"></div>{% endfor %}
+</div>
 
-  <h2>Decks from your unused cards</h2>
-  {% with submit_label = "Suggest Decks" %}{% include "_deck_search_form.html" %}{% endwith %}
-</section>
+<h2>Decks from your unused cards</h2>
+{% include "_deck_search_form.html" %}
 
-<section id="picker" hidden>
-  <h1>Choose a card</h1>
-  <div id="rarities">
-    {% for rarity in ["common", "rare", "epic", "legendary", "champion"] %}
-    <button class="button" type="button" data-rarity="{{ rarity }}">
-      {{ rarity | capitalize }}
-    </button>
-    {% endfor %}
+<dialog id="picker" aria-labelledby="picker-title">
+  <div class="picker-head">
+    <h2 id="picker-title" tabindex="-1"></h2>
+    <button class="button small" id="picker-clear" type="button">Remove</button>
+    <button class="button small" id="picker-close" type="button">Close</button>
+    <input
+      class="card-input"
+      id="picker-search"
+      type="text"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="done"
+      aria-label="Find a card"
+      placeholder="Find a card"
+    />
+    <div id="rarities" role="group" aria-label="Rarity">
+      {% for rarity in ["all", "common", "rare", "epic", "legendary", "champion"] %}
+      <button type="button" data-rarity="{{ rarity }}" aria-pressed="false">
+        {{ rarity | capitalize }}
+      </button>
+      {% endfor %}
+    </div>
   </div>
   <div id="picker-cards"></div>
-  <button class="button" id="picker-cancel" type="button">Cancel</button>
-  <button class="button" id="picker-clear" type="button">Clear Slot</button>
-</section>
+</dialog>
+
+<div id="toast" hidden>
+  <p role="status"></p>
+  <button class="button small" type="button">Undo</button>
+</div>
 {% endblock %}

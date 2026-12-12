@@ -1,22 +1,26 @@
 import { addCardAutocomplete } from "./card_autocomplete.js";
+import { createCardPicker } from "./card_picker.js";
 import { loadData } from "./data.js";
 import { copyDeckUrl, isDeckLink, parseDeckLink } from "./deck_link.js";
 import { DECK_SIZE, searchDecks } from "./deck_search.js";
 import { setUpDeckSearch } from "./deck_search_form.js";
-import { cardImage } from "./deck_view.js";
+import { cardImage, deckLink, slotName } from "./deck_view.js";
 
 const DECK_COUNT = 4;
 const STORAGE_KEY = "warDecks";
+const TOAST_MS = 10_000;
 
-const builder = document.getElementById("builder");
-const picker = document.getElementById("picker");
-const pickerCards = document.getElementById("picker-cards");
+const container = document.getElementById("war-decks");
+const toast = document.getElementById("toast");
 
 let data; // see data.js
 let cards; // data.cards
-let decks; // the war decks: [{ cardIds: [id or null, x8], towerTroopId }, x4]
-let views; // one { render } per deck
-let editing = null; // { deck, slot } while the picker is open
+// The war decks: [{ cardIds: [id or null, x8], towerTroopId }, x4]. A deck is
+// replaced and never modified, so that undoing only takes the previous array.
+let decks;
+let views; // one { render, focusSlot } per deck
+let suggestions; // see setUpDeckSearch
+let openPicker; // see createCardPicker
 
 // --- State ---
 
@@ -51,6 +55,23 @@ function saveDecks() {
 const cardsIn = (deck) => deck.cardIds.filter((id) => id !== null);
 const usedCards = (except) => decks.filter((d) => d !== except).flatMap(cardsIn);
 
+function setDecks(newDecks) {
+  decks = newDecks;
+  saveDecks();
+  for (const view of views) view.render();
+  suggestions.refresh();
+}
+
+/** Replace a deck. With a `message`, show it and offer to undo the change. */
+function changeDeck(index, deck, message) {
+  const previous = decks;
+  setDecks(decks.map((d, i) => (i === index ? deck : d)));
+  if (message) showToast(message, () => setDecks(previous));
+  else hideToast();
+}
+
+const metaDeck = (deck) => ({ cardIds: deck.card_ids, towerTroopId: deck.tower_troop_id });
+
 /** Turn a shared deck link into a deck for slot `index`, or throw an Error. */
 function deckFromLink(text, index) {
   const deck = parseDeckLink(text);
@@ -66,53 +87,111 @@ function deckFromLink(text, index) {
   return deck;
 }
 
+// --- Message with an undo button ---
+
+let toastTimer;
+let undo;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.hidden = true;
+}
+
+function showToast(message, onUndo) {
+  hideToast();
+  undo = onUndo;
+  toast.hidden = false;
+  toast.querySelector("p").textContent = message;
+  toastTimer = setTimeout(hideToast, TOAST_MS);
+}
+
+toast.querySelector("button").addEventListener("click", () => {
+  hideToast();
+  undo();
+});
+
 // --- Decks ---
 
-function makeButton(text, onClick) {
-  const button = document.createElement("button");
+function element(tag, className, ...children) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.append(...children);
+  return node;
+}
+
+function makeButton(text, className, onClick) {
+  const button = element("button", className, text);
   button.type = "button";
-  button.className = "button small";
-  button.textContent = text;
-  button.addEventListener("click", onClick);
+  if (onClick) button.addEventListener("click", onClick);
+  return button;
+}
+
+function createSlot(index, slot) {
+  const card = cards.get(decks[index].cardIds[slot]);
+  const purpose = slotName(slot);
+  const button = makeButton("", card ? "slot" : "slot empty", () =>
+    openPicker({
+      title: `Deck ${index + 1}, slot ${slot + 1}`,
+      slot,
+      current: card?.id ?? null,
+      usedIn: new Map(decks.flatMap((deck, i) => cardsIn(deck).map((id) => [id, i + 1]))),
+      onChoose(id) {
+        const deck = decks[index];
+        const cardIds = deck.cardIds.map((old, i) => (i === slot ? id : old));
+        changeDeck(index, { ...deck, cardIds });
+        views[index].focusSlot(slot);
+      },
+    })
+  );
+  button.setAttribute(
+    "aria-label",
+    `Slot ${slot + 1}${purpose && `, ${purpose}`}: ${card?.name ?? "empty"}`
+  );
+  if (card) button.append(cardImage(card, slot));
+  else if (purpose) button.append(element("small", "", purpose));
   return button;
 }
 
 function createDeckView(index) {
-  const root = document.createElement("form");
-  root.className = "war-deck";
+  const number = index + 1;
+  const count = element("span", "war-deck-count");
+  const slots = element("div", "deck");
 
-  const input = document.createElement("input");
-  input.className = "card-input small";
+  const input = element("input", "card-input small");
   input.autocomplete = "off";
   input.placeholder = "Card names or a deck link";
-  input.setAttribute("aria-label", `Card names or a deck link for deck ${index + 1}`);
+  input.setAttribute("aria-label", `Card names or a deck link for deck ${number}`);
 
-  const slots = document.createElement("div");
-  slots.className = "deck";
-  const status = document.createElement("p");
+  const status = element("p", "war-deck-status");
   status.setAttribute("role", "status");
 
-  const fill = makeButton("Fill Deck", null);
+  const fill = makeButton("Fill Deck", "button small");
   fill.type = "submit";
-  const copy = makeButton("Copy Deck", () => {
+  const copy = makeButton("Copy Deck", "button small", () => {
     const { cardIds, towerTroopId } = decks[index];
     window.open(copyDeckUrl(cardIds, towerTroopId), "_blank", "noopener");
   });
-  const clear = makeButton("Clear Deck", () => {
-    decks[index] = emptyDeck();
-    saveDecks();
-    render();
-  });
+  copy.title = "Open in Clash Royale";
+  const clear = makeButton("Clear", "button small quiet", () =>
+    changeDeck(index, emptyDeck(), `Deck ${number} cleared.`)
+  );
+  clear.setAttribute("aria-label", `Clear deck ${number}`);
 
-  root.append(input, slots, fill, copy, clear, status);
-  document.getElementById("war-decks").append(root);
+  const root = element(
+    "form",
+    "war-deck",
+    element("div", "war-deck-head", element("h2", "", `Deck ${number}`), count, clear),
+    slots,
+    input,
+    element("div", "war-deck-actions", fill, copy),
+    status
+  );
+  container.append(root);
   addCardAutocomplete(input, cards);
 
   function importLink(text) {
     try {
-      decks[index] = deckFromLink(text, index);
-      saveDecks();
-      render();
+      changeDeck(index, deckFromLink(text, index), `Deck ${number} imported.`);
       input.value = "";
     } catch (error) {
       status.textContent = error.message;
@@ -142,17 +221,8 @@ function createDeckView(index) {
         exclude: usedCards(deck),
         limit: 1,
       });
-      if (found) {
-        // Copied, because editing a slot changes cardIds.
-        decks[index] = {
-          cardIds: [...found.card_ids],
-          towerTroopId: found.tower_troop_id,
-        };
-        saveDecks();
-        render();
-      } else {
-        status.textContent = "No meta deck fits these cards and your other decks.";
-      }
+      if (found) changeDeck(index, metaDeck(found), `Deck ${number} filled.`);
+      else status.textContent = "No meta deck fits these cards and your other decks.";
     } catch (error) {
       status.textContent = error.message;
     }
@@ -160,64 +230,42 @@ function createDeckView(index) {
 
   function render() {
     const { cardIds } = decks[index];
-    slots.replaceChildren(
-      ...cardIds.map((id, slot) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "slot";
-        const image = cardImage(cards.get(id), slot);
-        if (id === null) image.alt = image.title = `Empty slot ${slot + 1}`;
-        button.append(image);
-        button.addEventListener("click", () => openPicker(index, slot));
-        return button;
-      })
-    );
-    copy.disabled = cardIds.includes(null);
+    const size = cardsIn(decks[index]).length;
+    const full = size === DECK_SIZE;
+    slots.replaceChildren(...cardIds.map((_, slot) => createSlot(index, slot)));
+    count.textContent = `${size}/${DECK_SIZE}`;
+    // Highlight the next step.
+    fill.classList.toggle("primary", !full);
+    copy.classList.toggle("primary", full);
+    copy.disabled = !full;
+    clear.disabled = !size;
     status.textContent = "";
   }
-  render();
-  return { render };
+
+  return { render, focusSlot: (slot) => slots.children[slot].focus() };
 }
 
-// --- Card picker ---
+// --- Suggestions ---
 
-function openPicker(deck, slot) {
-  editing = { deck, slot };
-  builder.hidden = true;
-  picker.hidden = false;
-  showRarity("common");
-}
-
-function closePicker() {
-  editing = null;
-  picker.hidden = true;
-  builder.hidden = false;
-}
-
-function setEditedSlot(cardId) {
-  decks[editing.deck].cardIds[editing.slot] = cardId;
-  saveDecks();
-  views[editing.deck].render();
-  closePicker();
-}
-
-function showRarity(rarity) {
-  for (const button of document.querySelectorAll("#rarities button")) {
-    button.setAttribute("aria-pressed", button.dataset.rarity === rarity);
-  }
-  const used = new Set(usedCards());
-  pickerCards.replaceChildren(
-    ...[...cards.values()]
-      .filter((card) => card.active && card.rarity === rarity)
-      .map((card) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "slot";
-        button.disabled = used.has(card.id);
-        button.append(cardImage(card, editing.slot));
-        button.addEventListener("click", () => setEditedSlot(card.id));
-        return button;
-      })
+/** A meta deck with buttons to make it one of the war decks. */
+function suggestedDeck(deck) {
+  const buttons = decks.map((current, index) => {
+    const number = index + 1;
+    const used = cardsIn(current).length > 0;
+    const button = makeButton(number, used ? "use-deck" : "use-deck free", () => {
+      changeDeck(index, metaDeck(deck), `Deck ${number} ${used ? "replaced" : "filled"}.`);
+      // The button is gone now. Continue from the top of the new suggestions.
+      document.getElementById("status").focus({ preventScroll: true });
+    });
+    button.title = used ? `Replace deck ${number}` : `Use as deck ${number}`;
+    button.setAttribute("aria-label", button.title);
+    return button;
+  });
+  return element(
+    "article",
+    "suggested-deck",
+    deckLink(deck, cards),
+    element("div", "use-decks", element("span", "", "Use as deck"), ...buttons)
   );
 }
 
@@ -227,14 +275,16 @@ try {
   data = await loadData();
   cards = data.cards;
   decks = loadDecks();
+  openPicker = createCardPicker(cards);
+  container.replaceChildren();
   views = decks.map((_, index) => createDeckView(index));
-  setUpDeckSearch(data, () => usedCards());
-
-  for (const button of document.querySelectorAll("#rarities button")) {
-    button.addEventListener("click", () => showRarity(button.dataset.rarity));
-  }
-  document.getElementById("picker-cancel").addEventListener("click", closePicker);
-  document.getElementById("picker-clear").addEventListener("click", () => setEditedSlot(null));
+  for (const view of views) view.render();
+  suggestions = setUpDeckSearch(data, {
+    usedIds: () => usedCards(),
+    createItem: suggestedDeck,
+  });
 } catch (error) {
+  container.replaceChildren();
+  document.getElementById("results").replaceChildren();
   document.getElementById("status").textContent = error.message;
 }
