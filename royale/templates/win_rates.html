@@ -5,37 +5,44 @@
 {% endblock %}
 {% block content %}
 <h1>Deck Win Rates</h1>
-<a class="button" href="{{ url_for('site.home') }}">Home</a>
-<form id="deck-search">
+<form id="deck-search" class="toolbar">
   <input
     class="card-input"
     name="q"
     type="text"
     autocomplete="off"
     aria-label="Card names"
+    aria-describedby="search-hint"
     placeholder="Hog Rider, !Fireball"
   />
-  <p class="hint">
+  <button class="button primary" type="submit">Find Decks</button>
+  <fieldset class="segments">
+    <legend class="visually-hidden">Sort by</legend>
+    {% for value, label, note in [
+      ("usage", "Usage rate", "most played"),
+      ("adjusted", "Win rate", "favors more games"),
+      ("pure", "Pure win rate", "wins ÷ games"),
+    ] %}
+    <label>
+      <input name="sort" type="radio" value="{{ value }}" {% if value == "adjusted" %}checked{% endif %} />
+      <span>{{ label }}</span> <small>{{ note }}</small>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <p class="hint" id="search-hint">
     Separate cards with commas. Put ! before a card to leave it out.
   </p>
-  <fieldset class="sort">
-    <legend>Sort by</legend>
-    <label><input name="sort" type="radio" value="usage" /> Usage rate</label>
-    <label>
-      <input name="sort" type="radio" value="adjusted" checked />
-      Win rate (favors decks with more games)
-    </label>
-    <label><input name="sort" type="radio" value="pure" /> Pure win rate</label>
-  </fieldset>
-  <button class="button" type="submit">Find Decks</button>
 </form>
-<p id="status" role="status"></p>
+<p id="status" role="status">Loading decks…</p>
 <p id="pure-note" class="notice" hidden>
   <b>Take this order with a grain of salt.</b> It ignores how many games a deck has.
   Decks with few games can be at the top because of luck or a few very good players,
-  so check the number of games below each deck.
+  so check the number of games and the likely range of each deck.
 </p>
-<div id="results" class="deck-row"></div>
+<div id="results" class="deck-row">
+  {# Placeholders until win_rates_page.js has the decks. #}
+  {% for _ in range(10) %}<div class="rated-deck placeholder" aria-hidden="true"></div>{% endfor %}
+</div>
 <button class="button" id="more" type="button" hidden>Show More</button>
 
 {# The numbers are filled in by win_rates_page.js. #}
@@ -61,15 +68,20 @@
       <b data-value="minPlayers"></b> different players are listed.
     </li>
     <li>
-      <b>Win rate (favors decks with more games)</b> ranks each deck as if it had also
-      won <b data-value="extra"></b> and lost <b data-value="extra"></b> extra games.
-      This matters most for decks with few games, whose win rate is the least certain.
-      <b>Pure win rate</b> ranks by win rate alone. The win rate shown is always the
-      real one.
+      The <b>Win rate</b> order favors decks with more games: it ranks each deck as if
+      it had also won <b data-value="extra"></b> and lost <b data-value="extra"></b>
+      extra games. This matters most for decks with few games, whose win rate is the
+      least certain. The <b>Pure win rate</b> order ranks by win rate alone. The win
+      rate shown is always the real one.
     </li>
     <li>
-      A win rate also depends on who plays the deck, and on luck: with 100 games,
-      it can easily be 10 percentage points too high or too low.
+      The bar shows the <b>likely range</b>: where the win rate would probably end up
+      with many more games (a 95% confidence interval). The fewer games, the wider it
+      is. The line in the middle is 50%.
+    </li>
+    <li>
+      That range only covers luck. A win rate also depends on how good the people
+      who play the deck are.
     </li>
   </ul>
 </section>

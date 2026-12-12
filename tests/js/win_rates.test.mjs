@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { cardPictureUrl } from "../../royale/static/js/deck_view.js";
-import { findRatedDecks, usageRate, winRate } from "../../royale/static/js/win_rates.js";
+import {
+  findRatedDecks,
+  likelyRange,
+  usageRate,
+  winRate,
+} from "../../royale/static/js/win_rates.js";
 
 const NAMES = ["Hog Rider", "Prince", "Princess"];
 const cards = new Map(NAMES.map((name, i) => [i + 1, { id: i + 1, name, active: true }]));
@@ -15,6 +20,14 @@ const data = { cards, decks: [POPULAR, PROVEN, LUCKY] };
 test("rates", () => {
   assert.equal(winRate(LUCKY), 0.65);
   assert.equal(usageRate({ games: 50 }, 100), 0.25); // 100 battles are 200 decks
+});
+
+test("likely range narrows with more games and stays between 0 and 1", () => {
+  const rounded = (deck) => likelyRange(deck).map((rate) => Number(rate.toFixed(3)));
+  assert.deepEqual(rounded({ games: 100, wins: 50 }), [0.404, 0.596]);
+  assert.deepEqual(rounded({ games: 10000, wins: 5000 }), [0.49, 0.51]);
+  const [low, high] = likelyRange({ games: 10, wins: 10 });
+  assert.ok(low > 0.7 && high <= 1);
 });
 
 test("adjusted win rate favors decks with more games", () => {

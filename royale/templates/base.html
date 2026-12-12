@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1017" />
     <title>{% block title %}{% endblock %} | Clash Royale Deck Creator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bangers&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap"
     />
     <link
       rel="stylesheet"
@@ -17,6 +18,30 @@
     {% block scripts %}{% endblock %}
   </head>
   <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="{{ url_for('site.home') }}" aria-label="Clash Royale Deck Creator, home">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <rect class="brand-back" x="4" y="6" width="14" height="20" rx="3" />
+            <rect class="brand-front" x="13" y="6" width="15" height="20" rx="3" />
+          </svg>
+          <span>Clash Royale Deck Creator</span>
+        </a>
+        <nav aria-label="Main">
+          {% for endpoint, label in [
+            ("site.search", "Meta Decks"),
+            ("site.war_decks", "War Decks"),
+            ("site.win_rates", "Win Rates"),
+          ] %}
+          <a
+            href="{{ url_for(endpoint) }}"
+            {% if request.endpoint == endpoint %}aria-current="page"{% endif %}
+            >{{ label }}</a
+          >
+          {% endfor %}
+        </nav>
+      </div>
+    </header>
     <main>{% block content %}{% endblock %}</main>
     <footer>
       {# Notice required by Supercell's policy for fan sites. #}

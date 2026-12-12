@@ -9,6 +9,20 @@ export const winRate = ({ games, wins }) => wins / games;
 export const usageRate = ({ games }, battles) => games / (2 * battles);
 
 /**
+ * Where the true win rate probably is, as [low, high]: the 95% Wilson interval. It
+ * is wide for decks with few games. It only accounts for luck, not for who plays.
+ */
+export function likelyRange({ games, wins }) {
+  const z = 1.96;
+  const rate = wins / games;
+  const scale = 1 + z ** 2 / games;
+  const center = (rate + z ** 2 / (2 * games)) / scale;
+  const margin =
+    (z / scale) * Math.sqrt((rate * (1 - rate)) / games + z ** 2 / (4 * games ** 2));
+  return [center - margin, center + margin];
+}
+
+/**
  * Win rate pulled towards 50%, the more so the fewer games there are, so that
  * decks that were lucky in few games don't fill the top of the list.
  */
