@@ -47,74 +47,6 @@ To get current decks, create a key at https://developer.clashroyale.com, copy
 
 Run the tests with `python -m pytest` and `node --test tests/js/*.test.mjs`.
 
-## Publish the site
-
-### Once
-
-```sh
-npx netlify-cli@27 login           # opens your browser
-npx netlify-cli@27 sites:create    # choose a team and a name
-```
-
-This links the folder to your Netlify project. Do not also connect the GitHub
-repository in Netlify: every push would then use up credits.
-
-The name becomes the address, `<name>.netlify.app`. Supercell's
-[policy](https://supercell.com/en/fan-content-policy/) does not allow its game
-names in a domain, so leave out "Clash Royale".
-
-### Check, then go live
-
-```sh
-./publish.sh --preview    # separate test address, free
-./publish.sh              # fetch current data (10 minutes) and update the live site
-```
-
-Run `./publish.sh` every few days to keep the decks current. If anything fails,
-the live site stays as it was.
-
-### Staying on the free plan
-
-Netlify gives 300 credits a month and pauses the site until the next month when
-they are used up. Each run of `./publish.sh` costs 15 credits; previews are free.
-Publishing every other day uses about 225, every third day about 150. Visitors use
-the rest: 20 credits per GB and 2 per 10,000 requests.
-
-### If something goes wrong
-
-- **Sync is refused (403):** your IP address probably changed. Create a new key
-  for the address in the error message and put it in `.env`.
-- **The new version is broken:** in Netlify, open Deploys, pick an earlier one and
-  publish it. This is free.
-- **The database is lost:** run `flask db upgrade`, then `./publish.sh`. Only the
-  popularity counts start over.
-
-## What `flask sync` does
-
-1. Updates all cards, including which of them have an evolution or hero form.
-2. Records the current deck of last season's 1000 best players and of everyone on
-   the leaderboards of two countries. Decks seen again count towards popularity.
-3. Deletes decks that nobody has used for 30 days.
-
-The numbers and countries are in `royale/config.py`. "Unavailable" players in the
-output are accounts the API no longer finds; a couple of hundred is normal.
-
-## What `flask crawl` does
-
-It collects the data for the win rate page and takes about 9 minutes. `publish.sh`
-runs it before `flask sync`. To try it without publishing, run `flask db upgrade`
-once and then `flask crawl`. Until then, the page has no decks.
-
-1. Reads the battle logs of last season's 1000 best players, then those of their
-   ranked opponents, highest league first, until it has read 10,000.
-2. Counts games and wins per deck in ranked 1v1 battles since the previous crawl (at
-   most 7 days), so that no battle counts twice.
-3. Stores only those totals, without players or battles, and deletes totals older
-   than 30 days. If it fails or is interrupted, nothing is stored.
-
-The site gets only decks with at least 100 games and 20 players. These numbers are
-in `royale/config.py` too.
-
 ## Layout
 
 ```
@@ -155,9 +87,3 @@ tests/                Python tests, and JavaScript tests in tests/js/
 To change the database, edit `royale/models.py`, run
 `flask db migrate -m "what changed"`, review the generated file and run
 `flask db upgrade`.
-
-## Optional: run it on a server instead
-
-`docker compose up -d --build` runs the same site with MySQL and a daily sync at
-http://localhost:8080. Set `DB_PASSWORD` and `ROYALE_API_KEY` in `.env` first. The
-Netlify site does not use this.
