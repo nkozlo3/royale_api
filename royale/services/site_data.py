@@ -15,6 +15,7 @@ def build_cards():
             "id": c.id,
             "name": c.name,
             "rarity": c.rarity,
+            "elixir": c.elixir,
             "picture_url": c.picture_url,
             "evolution_picture_url": c.evolution_picture_url,
             "hero_picture_url": c.hero_picture_url,

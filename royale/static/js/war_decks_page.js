@@ -4,7 +4,7 @@ import { loadData } from "./data.js";
 import { copyDeckUrl, isDeckLink, parseDeckLink } from "./deck_link.js";
 import { DECK_SIZE, searchDecks } from "./deck_search.js";
 import { setUpDeckSearch } from "./deck_search_form.js";
-import { cardImage, deckLink, slotName } from "./deck_view.js";
+import { cardImage, deckLinkWithElixir, slotName } from "./deck_view.js";
 import { element } from "./dom.js";
 import { cardsIn, emptyDeck, loadWarDecks, saveWarDecks } from "./war_deck_store.js";
 
@@ -228,7 +228,7 @@ function suggestedDeck(deck) {
   return element(
     "article",
     "suggested-deck",
-    deckLink(deck, cards),
+    deckLinkWithElixir(deck, cards),
     element("div", "use-decks", element("span", "", "Use as deck"), ...buttons)
   );
 }

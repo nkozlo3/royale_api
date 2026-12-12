@@ -1,6 +1,6 @@
 import { createCardFilter } from "./card_filter.js";
 import { searchDecks } from "./deck_search.js";
-import { deckLink } from "./deck_view.js";
+import { deckLinkWithElixir } from "./deck_view.js";
 import { longDate } from "./dom.js";
 import { countDecks, createResultsList } from "./results_list.js";
 
@@ -17,7 +17,7 @@ export function setUpDeckSearch(
   data,
   {
     usedIds = () => [],
-    createItem = (deck) => deckLink(deck, data.cards),
+    createItem = (deck) => deckLinkWithElixir(deck, data.cards),
     selection = {},
     onSearch = () => {},
   } = {}

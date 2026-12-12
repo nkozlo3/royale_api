@@ -549,6 +549,23 @@ a.deck:hover {
   object-fit: contain;
 }
 
+.deck-elixir {
+  grid-column: 1 / -1;
+  padding: 0 0.4rem 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.deck-elixir b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+a.deck {
+  text-decoration: none;
+}
+
 /* The pictures have wide transparent edges. */
 a.deck img {
   transform: scale(1.15);
@@ -708,13 +725,15 @@ a.deck img {
 }
 
 .use-decks span {
-  flex: 1;
+  flex: 1 0 auto;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
 .use-deck {
-  width: 2.75rem;
+  flex: 0 1 2.75rem;
+  min-width: 2.25rem;
+  padding: 0;
   height: 2.75rem;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1302,7 +1321,7 @@ html:has(#toast:not([hidden])) {
 }
 
 .deck.placeholder {
-  aspect-ratio: 5 / 3;
+  aspect-ratio: 5 / 3.5;
 }
 
 .placeholder {

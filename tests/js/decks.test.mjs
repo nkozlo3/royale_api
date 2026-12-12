@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { copyDeckUrl, isDeckLink, parseDeckLink } from "../../royale/static/js/deck_link.js";
-import { cardPictureUrl, slotName, suitsSlot } from "../../royale/static/js/deck_view.js";
+import { averageElixir, cardPictureUrl, slotName, suitsSlot } from "../../royale/static/js/deck_view.js";
 
 const IDS = [26000004, 26000062, 26000036, 28000009, 26000046, 26000042, 28000008, 26000050];
 const LINK =
@@ -61,4 +61,12 @@ test("the first three slots are for special cards", () => {
   assert.deepEqual(suited({ hero_picture_url: "hero" }), [false, true, true, false]);
   assert.deepEqual(suited({ rarity: "champion" }), [false, true, true, false]);
   assert.deepEqual(suited({ rarity: "common" }), [false, false, false, false]);
+});
+
+test("average elixir leaves out cards without a fixed cost", () => {
+  const costs = { 1: 2, 2: 5, 3: null };
+  const cards = new Map(Object.entries(costs).map(([id, elixir]) => [Number(id), { elixir }]));
+  assert.equal(averageElixir([1, 2], cards), 3.5);
+  assert.equal(averageElixir([1, 2, 3], cards), 3.5);
+  assert.equal(averageElixir([3], cards), null);
 });

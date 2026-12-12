@@ -1,4 +1,5 @@
 import { copyDeckUrl } from "./deck_link.js";
+import { element } from "./dom.js";
 
 // Which special form a card takes in each slot of a deck, in order of
 // preference. The third slot accepts both; later slots have no special forms.
@@ -49,5 +50,25 @@ export function deckLink(deck, cards) {
   link.rel = "noopener";
   link.title = "Open in Clash Royale";
   link.append(...deck.card_ids.map((id, slot) => cardImage(cards.get(id), slot, deck.forms)));
+  return link;
+}
+
+/** Average cost of the cards, or null. Mirror does not count: its cost varies. */
+export function averageElixir(cardIds, cards) {
+  const costs = cardIds.map((id) => cards.get(id)?.elixir).filter(Number.isFinite);
+  return costs.length ? costs.reduce((sum, cost) => sum + cost, 0) / costs.length : null;
+}
+
+/** Like deckLink, with the average elixir at the top. */
+export function deckLinkWithElixir(deck, cards) {
+  const link = deckLink(deck, cards);
+  const elixir = averageElixir(deck.card_ids, cards);
+  if (elixir !== null) {
+    const average = elixir.toLocaleString(undefined, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+    link.prepend(element("span", "deck-elixir", element("b", "", average), " elixir"));
+  }
   return link;
 }

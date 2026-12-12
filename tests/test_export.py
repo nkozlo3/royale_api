@@ -25,6 +25,10 @@ def test_decks_are_sorted_by_popularity_and_keep_card_order(client):
     assert exported_decks(client) == [POPULAR, RARE]
 
 
+def test_cards_have_their_elixir_cost(client):
+    assert {card["elixir"] for card in client.get("/decks.json").json["cards"]} == {3}
+
+
 def test_evolution_goes_first_if_an_evolved_champion_is_third(client):
     """RARE starts with cards 8, 2, 1; only card 1 can be the champion."""
 
