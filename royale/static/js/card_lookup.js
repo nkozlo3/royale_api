@@ -19,6 +19,27 @@ function editDistance(a, b) {
 }
 
 /**
+ * Cards to suggest while someone is typing, best match first: the exact name, then
+ * names that start with the text, then names that contain it. Without any of those,
+ * similarly spelled names. An empty text gives all cards.
+ */
+export function matchCards(text, cards) {
+  const key = normalize(text);
+  const rank = (name) => (name === key ? 0 : name.startsWith(key) ? 1 : 2);
+  const matches = [...cards.values()]
+    .filter((card) => card.active)
+    .map((card) => ({ card, name: normalize(card.name) }))
+    .filter(({ name }) => name.includes(key))
+    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
+    .map(({ card }) => card);
+  if (matches.length) return matches;
+
+  const { card, suggestions } = findCard(text, cards);
+  if (card) return [card];
+  return suggestions.map((name) => [...cards.values()].find((c) => c.active && c.name === name));
+}
+
+/**
  * Find the card a user means. Returns { card } or, if there is no clear match,
  * { suggestions } with the names of similar cards.
  *

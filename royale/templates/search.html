@@ -5,5 +5,5 @@
 {% endblock %}
 {% block content %}
 <h1>Find Meta Decks</h1>
-{% with submit_label = "Find Decks" %}{% include "_deck_search_form.html" %}{% endwith %}
+{% with submit_label = "Shuffle", search_at_once = true %}{% include "_deck_search_form.html" %}{% endwith %}
 {% endblock %}

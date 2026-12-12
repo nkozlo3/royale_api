@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { matchCards } from "../../royale/static/js/card_lookup.js";
 import { searchDecks } from "../../royale/static/js/deck_search.js";
 
 const NAMES = [
@@ -60,4 +61,15 @@ test("random search is fair, has no repeats and leaves the data alone", () => {
   }
   assert.deepEqual(decks, original);
   for (const count of seen) assert.ok(count > 1250 && count < 1750, `${seen}`); // expected 1500
+});
+
+test("suggests cards while typing, best match first", () => {
+  const names = (text) => matchCards(text, cards).map((card) => card.name);
+  assert.deepEqual(names("prince"), ["Prince", "Princess", "Dark Prince"]);
+  assert.deepEqual(names("mu"), ["Musketeer", "Three Musketeers"]);
+  assert.deepEqual(names("pekka"), ["Mini P.E.K.K.A"]);
+  assert.deepEqual(names("firebal1"), ["Fireball"]); // misspelled
+  assert.deepEqual(names("xyzzy"), []);
+  assert.equal(names("").length, NAMES.length); // without the retired card
+  assert.ok(matchCards("prince", cards).every((card) => card.active));
 });

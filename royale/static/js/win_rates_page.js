@@ -1,9 +1,9 @@
-import { addCardAutocomplete } from "./card_autocomplete.js";
+import { createCardFilter } from "./card_filter.js";
 import { loadWinRates } from "./data.js";
 import { deckLink } from "./deck_view.js";
+import { countDecks, createResultsList } from "./results_list.js";
 import { EXTRA_WINS, findRatedDecks, likelyRange, usageRate, winRate } from "./win_rates.js";
 
-const PAGE_SIZE = 30;
 // Win rates at the two ends of the bar. 50% has to be in the middle.
 const BAR_START = 0.2;
 const BAR_END = 0.8;
@@ -11,7 +11,6 @@ const BAR_END = 0.8;
 const form = document.getElementById("deck-search");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
-const more = document.getElementById("more");
 const pureNote = document.getElementById("pure-note");
 
 const percent = (value, digits) =>
@@ -84,38 +83,30 @@ function explain(data) {
 }
 
 function setUp(data) {
-  let remaining = [];
-
-  function showMore() {
-    const shown = results.children.length;
-    const next = remaining.splice(0, PAGE_SIZE);
-    results.append(...next.map((deck, i) => ratedDeck(deck, shown + i + 1, data)));
-    more.hidden = !remaining.length;
-  }
+  const showDecks = createResultsList((deck, rank) => ratedDeck(deck, rank, data));
+  const filter = createCardFilter(form, data.cards, search);
 
   function search() {
-    results.replaceChildren();
-    remaining = [];
+    let decks = [];
     try {
-      remaining = findRatedDecks(data, form.elements.q.value, form.elements.sort.value);
-      status.textContent = remaining.length
-        ? `${remaining.length} decks from ${data.battles.toLocaleString()} ranked battles. ` +
+      decks = findRatedDecks(data, filter.selection(), form.elements.sort.value);
+      status.textContent = decks.length
+        ? `${countDecks(decks.length)} from ${data.battles.toLocaleString()} ranked battles. ` +
           "Select one to open it in the game."
         : "No deck with enough games matches. Try fewer cards.";
     } catch (error) {
       status.textContent = error.message;
     }
-    pureNote.hidden = form.elements.sort.value !== "pure" || !remaining.length;
-    showMore();
+    pureNote.hidden = form.elements.sort.value !== "pure" || !decks.length;
+    showDecks(decks);
   }
 
-  addCardAutocomplete(form.elements.q, data.cards);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    filter.addTyped();
     search();
   });
   for (const option of form.elements.sort) option.addEventListener("change", search);
-  more.addEventListener("click", showMore);
   search();
 }
 

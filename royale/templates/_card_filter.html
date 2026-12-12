@@ -1,0 +1,20 @@
+{# Card search of the deck search forms. See card_filter.js. #}
+<div class="card-filter">
+  <input
+    class="card-input"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    enterkeyhint="done"
+    aria-label="Add a card to search for"
+    aria-autocomplete="list"
+    aria-expanded="false"
+    aria-controls="card-options"
+    placeholder="Add a card, like Hog Rider"
+  />
+  <ul class="card-options" id="card-options" role="listbox" aria-label="Cards" hidden></ul>
+  <p class="card-filter-note" role="status" hidden></p>
+</div>
+<ul class="chips" aria-label="Chosen cards" hidden></ul>

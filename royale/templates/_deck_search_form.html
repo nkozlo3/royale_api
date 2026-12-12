@@ -1,20 +1,18 @@
-{# Card search box shared by the search and war deck pages. #}
-<form id="deck-search">
-  <input
-    class="card-input"
-    name="q"
-    type="text"
-    autocomplete="off"
-    aria-label="Card names"
-    placeholder="Hog Rider, !Fireball"
-  />
-  <p class="hint">
-    Separate cards with commas. Put ! before a card to leave it out.
-  </p>
-  <label class="toggle">
-    <input name="popular" type="checkbox" /> Most popular first
-  </label>
-  <button class="button" type="submit">{{ submit_label }}</button>
+{# Deck search shared by the search and war deck pages. With `search_at_once`, the
+   page searches as soon as it has the decks, so show that something is coming. #}
+<form id="deck-search" class="toolbar">
+  {% include "_card_filter.html" %}
+  <fieldset class="segments">
+    <legend class="visually-hidden">Order</legend>
+    <label><input name="order" type="radio" value="random" checked /> <span>Random</span></label>
+    <label><input name="order" type="radio" value="popular" /> <span>Most popular</span></label>
+  </fieldset>
+  <button class="button primary" type="submit">{{ submit_label }}</button>
 </form>
-<p id="status" role="status"></p>
-<div id="results" class="deck-row"></div>
+<p id="status" role="status">{% if search_at_once %}Loading decks…{% endif %}</p>
+<div id="results" class="deck-row">
+  {% if search_at_once %}
+  {% for _ in range(15) %}<div class="deck placeholder" aria-hidden="true"></div>{% endfor %}
+  {% endif %}
+</div>
+<button class="button" id="more" type="button" hidden>Show More</button>

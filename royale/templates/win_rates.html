@@ -6,16 +6,7 @@
 {% block content %}
 <h1>Deck Win Rates</h1>
 <form id="deck-search" class="toolbar">
-  <input
-    class="card-input"
-    name="q"
-    type="text"
-    autocomplete="off"
-    aria-label="Card names"
-    aria-describedby="search-hint"
-    placeholder="Hog Rider, !Fireball"
-  />
-  <button class="button primary" type="submit">Find Decks</button>
+  {% include "_card_filter.html" %}
   <fieldset class="segments">
     <legend class="visually-hidden">Sort by</legend>
     {% for value, label, note in [
@@ -29,9 +20,6 @@
     </label>
     {% endfor %}
   </fieldset>
-  <p class="hint" id="search-hint">
-    Separate cards with commas. Put ! before a card to leave it out.
-  </p>
 </form>
 <p id="status" role="status">Loading decks…</p>
 <p id="pure-note" class="notice" hidden>

@@ -36,12 +36,12 @@ const SORT_KEYS = {
 };
 
 /**
- * All decks matching `query` (see deck_search.js), highest first by `sort`. In
- * a tie, the deck with more games comes first, as in `data`.
+ * All decks matching `filter`, the `query`, `include` and `exclude` of searchDecks
+ * in deck_search.js, highest first by `sort`. In a tie, the deck with more games comes first, as in `data`.
  */
-export function findRatedDecks(data, query, sort) {
+export function findRatedDecks(data, filter, sort) {
   const key = SORT_KEYS[sort];
-  return searchDecks(data, { query, popular: true, limit: Infinity }).sort(
+  return searchDecks(data, { ...filter, popular: true, limit: Infinity }).sort(
     (a, b) => key(b) - key(a)
   );
 }
