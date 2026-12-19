@@ -12,9 +12,13 @@ def load_config(instance_path):
     # Read before .env on purpose: the chat is local only, and turning it on for
     # one `flask run` must not also add its link to the exported site.
     chat_enabled = os.getenv("CHAT_ENABLED") == "1"
+    # Also read before .env: this key belongs in the terminal, not in a file.
+    gemini_api_key = os.getenv("GEMINI_API_KEY")
     load_dotenv(PROJECT_ROOT / ".env")
     return {
         "CHAT_ENABLED": chat_enabled,
+        "GEMINI_API_KEY": gemini_api_key,
+        "GEMINI_MODEL": os.getenv("GEMINI_MODEL") or "gemini-3.8-flash",
         "SQLALCHEMY_DATABASE_URI": _database_uri(instance_path),
         # MySQL drops idle connections; check them before use.
         "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},

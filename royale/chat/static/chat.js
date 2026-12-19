@@ -8,6 +8,10 @@ const log = document.getElementById("chat-log");
 const starters = document.getElementById("chat-starters");
 
 const currentDeck = setUpDeckInput();
+// Sent along so that follow-up questions work. The server takes at most this many.
+const MAX_HISTORY = 10;
+const SLOW_AFTER_MS = 10_000;
+let history = [];
 
 /** Add a message to the conversation. The text is never read as HTML. */
 function addMessage(kind, text) {
@@ -27,7 +31,7 @@ async function ask(question) {
   const response = await fetch("/chat/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: question, deck: currentDeck() }),
+    body: JSON.stringify({ message: question, deck: currentDeck(), history }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.reply) {
@@ -44,10 +48,18 @@ async function submit() {
   input.value = "";
   send.disabled = true;
   const waiting = addMessage("coach waiting", "Thinking…");
+  const slow = setTimeout(() => {
+    waiting.querySelector("p").textContent = "Still thinking. This can take up to a minute…";
+  }, SLOW_AFTER_MS);
   try {
     const reply = await ask(question);
     waiting.remove();
     addMessage("coach", reply);
+    history = [
+      ...history,
+      { role: "user", text: question },
+      { role: "coach", text: reply },
+    ].slice(-MAX_HISTORY);
   } catch (error) {
     waiting.remove();
     // A TypeError means the server was not reached; its text means nothing here.
@@ -57,6 +69,7 @@ async function submit() {
     );
     input.value ||= question; // so that it can be sent again
   } finally {
+    clearTimeout(slow);
     send.disabled = false;
   }
 }

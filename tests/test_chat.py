@@ -1,9 +1,24 @@
 import pytest
 
+import royale.chat
 from royale import create_app
+from royale.chat.coach import CoachError
 from royale.extensions import db
 from royale.services.deck_store import upsert_cards
 from royale.services.export import export_site
+
+
+@pytest.fixture(autouse=True)
+def asked(monkeypatch):
+    """Stand in for Gemini, so that no test calls it. Returns what it was asked."""
+    calls = []
+
+    def fake(api_key, model, slots, history, question):
+        calls.append((slots, history, question))
+        return "A fake answer."
+
+    monkeypatch.setattr(royale.chat, "ask_gemini", fake)
+    return calls
 
 
 def make_app(tmp_path, enabled):
@@ -11,6 +26,7 @@ def make_app(tmp_path, enabled):
         {
             "TESTING": True,
             "CHAT_ENABLED": enabled,
+            "GEMINI_API_KEY": "fake-key",
             "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'chat.db'}",
         }
     )
@@ -54,10 +70,47 @@ def test_home_page_announces_the_coach(chat):
     assert b"coach-preview" in home
 
 
-def test_reply(chat):
-    response = chat.post("/chat/messages", json={"message": "How do I play Hog?"})
-    assert response.status_code == 200
-    assert response.json["reply"]
+def test_reply(chat, asked):
+    history = [{"role": "user", "text": "Hi"}, {"role": "coach", "text": "Hello"}]
+    response = chat.post(
+        "/chat/messages", json={"message": "How do I play Hog?", "history": history}
+    )
+    assert response.json == {"reply": "A fake answer."}
+    assert asked == [([], [("user", "Hi"), ("coach", "Hello")], "How do I play Hog?")]
+
+
+@pytest.mark.parametrize(
+    "history",
+    [
+        "x",
+        [{"role": "user", "text": "a"}],
+        [{"role": "coach", "text": "a"}, {"role": "user", "text": "b"}],
+        [{"role": "user", "text": "a" * 1001}, {"role": "coach", "text": "b"}],
+        [{"role": "user", "text": ""}, {"role": "coach", "text": "b"}],
+        [{"role": "user", "text": "a"}, "b"],
+        [{"role": "user", "text": "a"}, {"role": "coach", "text": "b"}] * 6,
+    ],
+)
+def test_bad_history_is_rejected(chat, asked, history):
+    body = {"message": "Hi", "history": history}
+    assert chat.post("/chat/messages", json=body).status_code == 400
+    assert not asked
+
+
+def test_without_a_key_nothing_is_asked(chat, asked):
+    chat.application.config["GEMINI_API_KEY"] = None
+    response = chat.post("/chat/messages", json={"message": "Hi"})
+    assert response.status_code == 503
+    assert not asked
+
+
+def test_errors_are_passed_on_to_the_player(chat, monkeypatch):
+    def fail(*args):
+        raise CoachError("Try later.")
+
+    monkeypatch.setattr(royale.chat, "ask_gemini", fail)
+    response = chat.post("/chat/messages", json={"message": "Hi"})
+    assert (response.status_code, response.json["error"]) == (502, "Try later.")
 
 
 @pytest.mark.parametrize("body", [{}, {"message": "  "}, {"message": 5}, {"message": "a" * 1001}, []])
@@ -69,9 +122,10 @@ def ask(chat, deck):
     return chat.post("/chat/messages", json={"message": "Help", "deck": deck})
 
 
-def test_deck_is_read_in_slot_order(chat):
-    response = ask(chat, [3, None, 1, None, None, None, None, None])
-    assert "2 of 8 cards: Card 3, Card 1." in response.json["reply"]
+def test_deck_is_read_in_slot_order(chat, asked):
+    assert ask(chat, [3, None, 1, None, None, None, None, None]).status_code == 200
+    slots = asked[0][0]
+    assert [(slot, card.name) for slot, card in slots] == [(0, "Card 3"), (2, "Card 1")]
 
 
 @pytest.mark.parametrize(

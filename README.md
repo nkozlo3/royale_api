@@ -47,6 +47,20 @@ To get current decks, create a key at https://developer.clashroyale.com, copy
 
 Run the tests with `python -m pytest` and `node --test tests/js/*.test.mjs`.
 
+## Deck coach (local only)
+
+A chat about decks and the game, answered by Google's Gemini. It is off unless
+`CHAT_ENABLED=1` is set, and `flask export` leaves it out. In your own terminal:
+
+```sh
+read -rsp "Gemini API key: " GEMINI_API_KEY; echo; export GEMINI_API_KEY
+CHAT_ENABLED=1 flask run
+```
+
+The key is only read from the environment, never from `.env`. Create one at
+https://aistudio.google.com/apikey. Before putting the chat online, read Google's
+API terms: they restrict apps that people under 18 are likely to use.
+
 ## Layout
 
 ```

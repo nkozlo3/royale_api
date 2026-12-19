@@ -5,7 +5,7 @@
 <script type="module" src="{{ url_for('chat.static', filename='chat.js') }}"></script>
 {% endblock %}
 {% block content %}
-<div class="coach">
+<div class="coach-page">
   <h1>Deck Coach</h1>
   <p class="hint">Ask how to play a deck, or anything else about Clash Royale. Adding your deck is optional.</p>
 
@@ -56,6 +56,10 @@
       <button class="button primary" type="submit">Send</button>
     </form>
   </div>
+  <p class="hint">
+    Answers come from Google's Gemini and can be wrong. Don't include personal
+    details: Google may use what you send to improve its products.
+  </p>
 </div>
 {% include "_card_picker.html" %}
 {% endblock %}
