@@ -39,7 +39,8 @@ function sample(items, count) {
  *   query     card names, comma separated; ! in front of a name excludes it
  *   include   ids of cards the decks must contain, besides those in the query
  *   exclude   ids of cards they must not contain
- *   towerTroop  id of the tower troop they must use, or null for any
+ *   excludeTowers  ids of tower troops they must not use. If there are any, decks
+ *                  whose tower troop is unknown are left out too
  *   popular   most popular decks first instead of a random selection
  * Throws an Error to show to the user if the search makes no sense.
  */
@@ -49,7 +50,7 @@ export function searchDecks(
     query = "",
     include = [],
     exclude = [],
-    towerTroop = null,
+    excludeTowers = [],
     popular = false,
     limit = DEFAULT_LIMIT,
   }
@@ -67,9 +68,12 @@ export function searchDecks(
     throw new Error(`A deck only holds ${DECK_SIZE} cards.`);
   }
 
+  const banned = new Set(excludeTowers);
+  const towerAllowed = (id) => !banned.size || (id != null && !banned.has(id));
+
   const matches = decks.filter(
     ({ card_ids, tower_troop_id }) =>
-      (towerTroop === null || tower_troop_id === towerTroop) &&
+      towerAllowed(tower_troop_id) &&
       [...wanted].every((id) => card_ids.includes(id)) &&
       !card_ids.some((id) => unwanted.has(id))
   );
