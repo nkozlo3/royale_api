@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from ..extensions import db
-from ..models import Card, Deck
+from ..models import Card, Deck, TowerTroop
 
 
 def build_cards():
@@ -22,6 +22,13 @@ def build_cards():
             "active": c.active,
         }
         for c in db.session.scalars(select(Card).order_by(Card.id))
+    ]
+
+
+def build_tower_troops():
+    return [
+        {"id": t.id, "name": t.name, "picture_url": t.picture_url}
+        for t in db.session.scalars(select(TowerTroop).order_by(TowerTroop.id))
     ]
 
 
@@ -63,6 +70,7 @@ def build_site_data(window_days):
     return {
         "updated_at": newest.isoformat() + "Z" if newest else None,
         "cards": cards,
+        "tower_troops": build_tower_troops(),
         "decks": [
             {
                 "card_ids": in_slot_order([dc.card_id for dc in d.cards], cards_by_id),

@@ -54,6 +54,9 @@ class RoyaleClient:
     def cards(self):
         return self._get("/cards")["items"]
 
+    def tower_troops(self):
+        return self._get("/cards")["supportItems"]
+
     def top_players(self, location_id):
         return self._get(f"/locations/{location_id}/pathoflegend/players")["items"]
 

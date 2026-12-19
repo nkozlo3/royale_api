@@ -1,6 +1,7 @@
 {# Deck search shared by the search and war deck pages. See deck_search_form.js. #}
 <form id="deck-search" class="toolbar">
   {% include "_card_filter.html" %}
+  {% include "_tower_select.html" %}
   <fieldset class="segments">
     <legend class="visually-hidden">Order</legend>
     <label><input name="order" type="radio" value="random" checked /> <span>Random</span></label>

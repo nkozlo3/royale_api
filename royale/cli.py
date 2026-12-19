@@ -6,7 +6,7 @@ from sqlalchemy import delete, select
 
 from .config import PROJECT_ROOT
 from .extensions import db
-from .models import Card, Deck, DeckCard
+from .models import Card, Deck, DeckCard, TowerTroop
 from .services.crawl import crawl_battles
 from .services.export import ExportError, export_site
 from .services.royale_client import RoyaleAPIError, RoyaleClient
@@ -26,7 +26,7 @@ def register_commands(app):
 def seed(reset):
     """Load the bundled card and deck snapshot into the database."""
     if reset:
-        for model in (DeckCard, Deck, Card):
+        for model in (DeckCard, Deck, Card, TowerTroop):
             db.session.execute(delete(model))
     elif db.session.scalar(select(Card.id).limit(1)):
         raise click.ClickException(

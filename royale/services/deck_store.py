@@ -5,7 +5,7 @@ from datetime import timedelta
 from sqlalchemy import delete, select
 
 from ..extensions import db
-from ..models import Card, Deck, DeckCard, utcnow
+from ..models import Card, Deck, DeckCard, TowerTroop, utcnow
 
 DECK_SIZE = 8
 
@@ -35,6 +35,13 @@ def upsert_cards(rows):
         card.active = True
     for card in existing.values():
         card.active = False
+    db.session.commit()
+
+
+def upsert_tower_troops(rows):
+    """Insert or update tower troops. None are removed: old decks may use them."""
+    for row in rows:
+        db.session.merge(TowerTroop(**row))
     db.session.commit()
 
 

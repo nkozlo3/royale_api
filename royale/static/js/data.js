@@ -4,7 +4,8 @@ async function load(url) {
     throw new Error("The decks could not be loaded. Please try again later.");
   }
   const data = await response.json();
-  return { ...data, cards: new Map(data.cards.map((card) => [card.id, card])) };
+  const byId = (items) => new Map(items.map((item) => [item.id, item]));
+  return { ...data, cards: byId(data.cards), towerTroops: byId(data.tower_troops) };
 }
 
 /**
@@ -12,10 +13,11 @@ async function load(url) {
  *   cards      Map from card id to card
  *   decks      current meta decks, most popular first
  *   updatedAt  when the newest deck was seen, or null without decks
+ *   towerTroops  Map from id to tower troop
  */
 export async function loadData() {
-  const { cards, decks, updated_at } = await load("/decks.json");
-  return { cards, decks, updatedAt: updated_at };
+  const { cards, decks, updated_at, towerTroops } = await load("/decks.json");
+  return { cards, decks, towerTroops, updatedAt: updated_at };
 }
 
 /** Load the decks with win rates. See win_rate_data.py for what is in it. */

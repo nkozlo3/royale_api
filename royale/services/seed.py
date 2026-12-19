@@ -5,7 +5,7 @@ from datetime import datetime
 
 from ..config import PROJECT_ROOT
 from ..extensions import db
-from .deck_store import build_deck, upsert_cards
+from .deck_store import build_deck, upsert_cards, upsert_tower_troops
 
 DATA_DIR = PROJECT_ROOT / "data"
 
@@ -16,6 +16,7 @@ def seed_database():
     decks = json.loads((DATA_DIR / "decks.json").read_text())
 
     upsert_cards(cards)
+    upsert_tower_troops(json.loads((DATA_DIR / "tower_troops.json").read_text()))
     for deck in decks:
         db.session.add(
             build_deck(

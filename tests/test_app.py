@@ -19,7 +19,9 @@ def test_migrations_and_seed_build_a_working_database(app):
     assert run(args=["seed"]).exit_code == 1
     assert run(args=["seed", "--reset"]).exit_code == 0
 
-    assert len(app.test_client().get("/decks.json").json["decks"]) > 100
+    data = app.test_client().get("/decks.json").json
+    assert len(data["decks"]) > 100
+    assert len(data["tower_troops"]) == 4
 
 
 def test_database_uri_from_parts_escapes_password(monkeypatch, tmp_path):

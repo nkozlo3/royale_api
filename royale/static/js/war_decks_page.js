@@ -228,7 +228,7 @@ function suggestedDeck(deck) {
   return element(
     "article",
     "suggested-deck",
-    deckLinkWithElixir(deck, cards),
+    deckLinkWithElixir(deck, cards, data.towerTroops),
     element("div", "use-decks", element("span", "", "Use as deck"), ...buttons)
   );
 }

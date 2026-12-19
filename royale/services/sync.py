@@ -3,7 +3,12 @@
 import logging
 from concurrent.futures import ThreadPoolExecutor
 
-from .deck_store import delete_old_decks, record_decks, upsert_cards
+from .deck_store import (
+    delete_old_decks,
+    record_decks,
+    upsert_cards,
+    upsert_tower_troops,
+)
 from .royale_client import NotFoundError, RoyaleAPIError
 
 log = logging.getLogger(__name__)
@@ -31,6 +36,12 @@ def sync_cards(client):
         # Carrying on would mark every card inactive.
         raise RoyaleAPIError("The API returned no cards.")
     upsert_cards([card_row(item) for item in items])
+    upsert_tower_troops(
+        [
+            {"id": t["id"], "name": t["name"], "picture_url": t["iconUrls"]["medium"]}
+            for t in client.tower_troops()
+        ]
+    )
     return len(items)
 
 
