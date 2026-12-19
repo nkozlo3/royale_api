@@ -1,0 +1,11 @@
+{# Shown on the home page on the first visit only, see promo.js. #}
+<link rel="stylesheet" href="{{ url_for('chat.static', filename='promo.css') }}" />
+<script type="module" src="{{ url_for('chat.static', filename='promo.js') }}"></script>
+<aside id="coach-promo" aria-labelledby="coach-promo-title" hidden>
+  <div>
+    <p class="coach-promo-title" id="coach-promo-title"><span>New</span> Meet the Deck Coach</p>
+    <p>Ask how to play a deck you just found, or anything else about Clash Royale.</p>
+  </div>
+  <a class="button primary small" href="{{ url_for('chat.page') }}">Try the Coach</a>
+  <button class="button small" type="button" aria-label="Dismiss this announcement">Dismiss</button>
+</aside>

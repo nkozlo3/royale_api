@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Deck Coach{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="{{ url_for('chat.static', filename='chat.css') }}" />
+<script type="module" src="{{ url_for('chat.static', filename='chat.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="coach">
+  <h1>Deck Coach</h1>
+  <p class="hint">Ask how to play a deck, or anything else about Clash Royale.</p>
+
+  <div class="coach-panel">
+    <div id="chat-log" role="log" aria-label="Conversation" tabindex="0">
+      <div id="chat-starters">
+        <p>Not sure where to start?</p>
+        {% for question in [
+          "How do I play a deck I have never used?",
+          "What should I do in the first minute of a match?",
+          "How do I count my opponent's elixir?",
+        ] %}
+        <button class="button small" type="button">{{ question }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <form id="chat-form">
+      <textarea
+        class="card-input"
+        id="chat-input"
+        rows="2"
+        maxlength="{{ max_length }}"
+        aria-label="Your question"
+        placeholder="Ask the coach"
+        enterkeyhint="send"
+      ></textarea>
+      <button class="button primary" type="submit">Send</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

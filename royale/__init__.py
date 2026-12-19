@@ -1,5 +1,6 @@
 from flask import Flask
 
+from .chat import chat_bp
 from .cli import register_commands
 from .config import load_config
 from .extensions import db, migrate
@@ -14,5 +15,7 @@ def create_app(overrides=None):
     db.init_app(app)
     migrate.init_app(app, db)
     app.register_blueprint(site_bp)
+    if app.config["CHAT_ENABLED"]:
+        app.register_blueprint(chat_bp)
     register_commands(app)
     return app

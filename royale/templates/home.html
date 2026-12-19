@@ -4,6 +4,7 @@
 <script type="module" src="{{ url_for('static', filename='js/home_page.js') }}"></script>
 {% endblock %}
 {% block content %}
+{% if config.CHAT_ENABLED %}{% include "chat/_promo.html" %}{% endif %}
 <div class="hero">
   <section class="hero-start">
     <h1>Find your next Clash&nbsp;Royale deck</h1>
@@ -56,4 +57,5 @@
     </div>
   </div>
 </section>
+{% if config.CHAT_ENABLED %}{% include "chat/_preview.html" %}{% endif %}
 {% endblock %}

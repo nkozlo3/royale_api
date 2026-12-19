@@ -9,8 +9,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 def load_config(instance_path):
     """Build the app config from the environment (and .env, if present)."""
+    # Read before .env on purpose: the chat is local only, and turning it on for
+    # one `flask run` must not also add its link to the exported site.
+    chat_enabled = os.getenv("CHAT_ENABLED") == "1"
     load_dotenv(PROJECT_ROOT / ".env")
     return {
+        "CHAT_ENABLED": chat_enabled,
         "SQLALCHEMY_DATABASE_URI": _database_uri(instance_path),
         # MySQL drops idle connections; check them before use.
         "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},

@@ -1424,6 +1424,19 @@ html:has(#toast:not([hidden])) {
   }
 }
 
+/* A fourth link (the coach, when turned on) needs tighter spacing on phones. */
+@media (max-width: 26rem) {
+  .site-header-inner:has(nav a:nth-child(4)) {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  nav:has(a:nth-child(4)) a {
+    padding-inline: 0.2rem;
+    font-size: 0.85rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
