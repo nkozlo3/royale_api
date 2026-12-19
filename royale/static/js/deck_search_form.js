@@ -3,14 +3,14 @@ import { searchDecks } from "./deck_search.js";
 import { deckLinkWithElixir } from "./deck_view.js";
 import { longDate } from "./dom.js";
 import { countDecks, createResultsList } from "./results_list.js";
-import { setUpTowerSelect } from "./tower_troops.js";
+import { setUpTowerFilter } from "./tower_troops.js";
 
 /**
  * Wire up the form in _deck_search_form.html and show the first decks.
  *   usedIds      called on every search; ids of cards that are in the war decks and
  *                must not appear in the results
  *   createItem   makes the element for a deck
- *   selection    what to start with, { include, exclude, towerTroop }
+ *   selection    what to start with, { include, exclude, excludeTowers }
  *   onSearch     called with that on every search
  * Returns { refresh }, to call when the used cards have changed.
  */
@@ -28,11 +28,11 @@ export function setUpDeckSearch(
   const shuffleButton = form.querySelector("[type=submit]");
   const showDecks = createResultsList(createItem);
   const filter = createCardFilter(form, data.cards, () => search());
-  const towerTroop = setUpTowerSelect(
-    form.elements.tower,
+  const excludedTowers = setUpTowerFilter(
+    form.querySelector(".tower-filter"),
     data.towerTroops,
     () => search(),
-    selection.towerTroop
+    selection.excludeTowers
   );
 
   // Shuffled only on request, so that decks keep their place when filters change.
@@ -41,7 +41,7 @@ export function setUpDeckSearch(
 
   function search(options) {
     const { include, exclude } = filter.selection();
-    onSearch({ include, exclude, towerTroop: towerTroop() });
+    onSearch({ include, exclude, excludeTowers: excludedTowers() });
     const popular = form.elements.order.value === "popular";
     shuffleButton.disabled = popular;
     try {
@@ -57,7 +57,7 @@ export function setUpDeckSearch(
         {
           include,
           exclude: [...exclude, ...used],
-          towerTroop: towerTroop(),
+          excludeTowers: excludedTowers(),
           popular: true,
           limit: Infinity,
         }
@@ -84,6 +84,6 @@ export function setUpDeckSearch(
 
 function message(decks, updatedAt) {
   if (!updatedAt) return "There are no decks in the database yet.";
-  if (!decks.length) return "No meta deck matches. Try fewer cards or any tower troop.";
+  if (!decks.length) return "No meta deck matches. Try fewer cards or more tower troops.";
   return `${countDecks(decks.length)}, updated ${longDate(updatedAt)}. Select one to open it in the game.`;
 }

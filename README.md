@@ -3,7 +3,7 @@
 A site for finding Clash Royale decks that top players actually use.
 
 - **Find Meta Decks**: search decks by the cards they must or must not contain,
-  and by tower troop, at random or by popularity, and open one in the game with a click.
+  leave out tower troops, at random or by popularity, and open one in the game with a click.
 - **Home**: the best decks, the most used cards and your war decks at a glance.
 - **Finish Your War Decks**: build four decks that share no cards. Pick the cards
   you want and fill the rest from meta decks, or paste a deck link from the game.
