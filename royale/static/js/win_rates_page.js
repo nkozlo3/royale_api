@@ -1,6 +1,6 @@
 import { createCardFilter } from "./card_filter.js";
 import { loadWinRates } from "./data.js";
-import { deckLink } from "./deck_view.js";
+import { deckLink, withCoachLink } from "./deck_view.js";
 import { element, longDate, percent } from "./dom.js";
 import { countDecks, createResultsList } from "./results_list.js";
 import { setUpTowerFilter, towerIcon } from "./tower_troops.js";
@@ -51,7 +51,7 @@ function ratedDeck(deck, rank, data) {
       ),
       ...(icon ? [icon] : [])
     ),
-    deckLink(deck, data.cards),
+    withCoachLink(deckLink(deck, data.cards), deck),
     rangeBar(deck)
   );
 }

@@ -1,4 +1,5 @@
 import { copyDeckUrl } from "./deck_link.js";
+import { coachLink } from "./coach_link.js";
 import { element } from "./dom.js";
 import { towerIcon } from "./tower_troops.js";
 
@@ -75,4 +76,13 @@ export function deckLinkWithElixir(deck, cards, towerTroops) {
     link.prepend(line);
   }
   return link;
+}
+
+/**
+ * A deck result with an "Ask coach" link at its top, next to `deckElement`, which
+ * is a link itself. Without a coach, just the deck.
+ */
+export function withCoachLink(deckElement, deck) {
+  const link = coachLink(deck.card_ids, deck.tower_troop_id);
+  return link ? element("div", "with-coach", deckElement, link) : deckElement;
 }

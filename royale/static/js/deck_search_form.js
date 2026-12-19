@@ -1,6 +1,6 @@
 import { createCardFilter } from "./card_filter.js";
 import { searchDecks } from "./deck_search.js";
-import { deckLinkWithElixir } from "./deck_view.js";
+import { deckLinkWithElixir, withCoachLink } from "./deck_view.js";
 import { longDate } from "./dom.js";
 import { countDecks, createResultsList } from "./results_list.js";
 import { setUpTowerFilter } from "./tower_troops.js";
@@ -18,7 +18,8 @@ export function setUpDeckSearch(
   data,
   {
     usedIds = () => [],
-    createItem = (deck) => deckLinkWithElixir(deck, data.cards, data.towerTroops),
+    createItem = (deck) =>
+      withCoachLink(deckLinkWithElixir(deck, data.cards, data.towerTroops), deck),
     selection = {},
     onSearch = () => {},
   } = {}

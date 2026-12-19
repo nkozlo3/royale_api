@@ -70,11 +70,13 @@ def test_chat_is_off_unless_enabled(tmp_path):
     assert b"Coach" not in client.get("/search/").data
     assert b"coach-promo" not in client.get("/").data
     assert b"coach-preview" not in client.get("/").data
+    assert b"data-coach" not in client.get("/search/").data
 
 
 def test_page_and_link(chat):
     assert chat.get("/chat/").status_code == 200
     assert b'href="/chat/"' in chat.get("/search/").data
+    assert b'data-coach="/chat/"' in chat.get("/search/").data
     assert chat.get("/chat/static/chat.js").status_code == 200
 
 

@@ -661,6 +661,45 @@ a.deck {
   text-decoration: none;
 }
 
+/* "Ask coach" on a deck result: in the corner of the deck, over its top line. */
+.with-coach {
+  position: relative;
+  display: grid;
+}
+
+.with-coach .coach-link {
+  position: absolute;
+  top: 0.3rem;
+  right: 3rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--raised);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.with-coach .coach-link:hover {
+  border-color: var(--accent);
+}
+
+/* Win rate results have no top line in the deck: the link goes above the cards. */
+.rated-deck .with-coach .coach-link {
+  position: static;
+  justify-self: end;
+}
+
+.war-deck-coach {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.war-deck-coach:empty {
+  display: none;
+}
+
 /* The tower troop of a deck: small, so that the cards stay what one sees. */
 .deck-elixir .tower-troop,
 .rated-deck-head .tower-troop {

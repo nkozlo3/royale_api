@@ -1,10 +1,11 @@
 import { addCardAutocomplete } from "./card_autocomplete.js";
+import { coachLink } from "./coach_link.js";
 import { createCardPicker } from "./card_picker.js";
 import { loadData } from "./data.js";
 import { copyDeckUrl, isDeckLink, parseDeckLink } from "./deck_link.js";
 import { DECK_SIZE, searchDecks } from "./deck_search.js";
 import { setUpDeckSearch } from "./deck_search_form.js";
-import { cardImage, deckLinkWithElixir, slotName } from "./deck_view.js";
+import { cardImage, deckLinkWithElixir, slotName, withCoachLink } from "./deck_view.js";
 import { element } from "./dom.js";
 import { cardsIn, emptyDeck, loadWarDecks, saveWarDecks } from "./war_deck_store.js";
 
@@ -141,6 +142,8 @@ function createDeckView(index) {
   );
   clear.setAttribute("aria-label", `Clear deck ${number}`);
 
+  const coach = element("div", "war-deck-coach");
+
   const root = element(
     "form",
     "war-deck",
@@ -148,6 +151,7 @@ function createDeckView(index) {
     slots,
     input,
     element("div", "war-deck-actions", fill, copy),
+    coach,
     status
   );
   container.append(root);
@@ -203,6 +207,9 @@ function createDeckView(index) {
     copy.classList.toggle("primary", full);
     copy.disabled = !full;
     clear.disabled = !size;
+    const { towerTroopId } = decks[index];
+    const link = size ? coachLink(cardIds, towerTroopId, `Ask the coach about deck ${number}`) : null;
+    coach.replaceChildren(...(link ? [link] : []));
     status.textContent = "";
   }
 
@@ -228,7 +235,7 @@ function suggestedDeck(deck) {
   return element(
     "article",
     "suggested-deck",
-    deckLinkWithElixir(deck, cards, data.towerTroops),
+    withCoachLink(deckLinkWithElixir(deck, cards, data.towerTroops), deck),
     element("div", "use-decks", element("span", "", "Use as deck"), ...buttons)
   );
 }

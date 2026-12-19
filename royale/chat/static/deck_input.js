@@ -1,6 +1,7 @@
 /** The "Your deck" panel: fill it slot by slot, by card names or with a deck link. */
 import { addCardAutocomplete } from "/static/js/card_autocomplete.js";
 import { findCard } from "/static/js/card_lookup.js";
+import { readCoachUrl } from "/static/js/coach_link.js";
 import { createCardPicker } from "/static/js/card_picker.js";
 import { loadData } from "/static/js/data.js";
 import { isDeckLink, parseDeckLink } from "/static/js/deck_link.js";
@@ -140,7 +141,10 @@ export function setUpDeckInput() {
       input.focus();
     });
 
-    setDeck(deck);
+    // A deck in the address, from an "Ask coach" link on another page.
+    const linked = readCoachUrl(location.search, cards);
+    setDeck(linked?.cardIds ?? deck);
+    if (linked) setTowerTroop(linked.towerTroopId);
     panel.hidden = false;
   }
 
