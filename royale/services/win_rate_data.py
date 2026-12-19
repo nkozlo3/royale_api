@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 
 from ..extensions import db
 from ..models import Crawl, CrawlDeck
-from .site_data import build_cards
+from .site_data import build_cards, build_tower_troops
 
 FORM_NAMES = {"0": None, "1": "evolution", "2": "hero"}
 
@@ -21,6 +21,7 @@ def build_win_rate_data(window_days, min_games, min_players):
         "min_games": min_games,
         "min_players": min_players,
         "cards": build_cards(),
+        "tower_troops": build_tower_troops(),
         "decks": [],
     }
     if not newest:

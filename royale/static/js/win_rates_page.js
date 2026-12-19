@@ -3,6 +3,7 @@ import { loadWinRates } from "./data.js";
 import { deckLink } from "./deck_view.js";
 import { element, longDate, percent } from "./dom.js";
 import { countDecks, createResultsList } from "./results_list.js";
+import { setUpTowerSelect, towerIcon } from "./tower_troops.js";
 import { EXTRA_WINS, findRatedDecks, likelyRange, usageRate, winRate } from "./win_rates.js";
 
 // Win rates at the two ends of the bar. 50% has to be in the middle.
@@ -32,6 +33,7 @@ function rangeBar(deck) {
 
 function ratedDeck(deck, rank, data) {
   const usage = percent(usageRate(deck, data.battles), 2);
+  const icon = towerIcon(deck, data.towerTroops);
   return element(
     "article",
     "rated-deck",
@@ -46,7 +48,8 @@ function ratedDeck(deck, rank, data) {
         element("span", "", `${deck.games.toLocaleString()} games`),
         " ",
         element("span", "", `${usage} usage`)
-      )
+      ),
+      ...(icon ? [icon] : [])
     ),
     deckLink(deck, data.cards),
     rangeBar(deck)
@@ -72,14 +75,17 @@ function setUp(data) {
   const showDecks = createResultsList((deck, rank) => ratedDeck(deck, rank, data));
   const filter = createCardFilter(form, data.cards, search);
 
+  const towerTroop = setUpTowerSelect(form.elements.tower, data.towerTroops, () => search());
+
   function search() {
     let decks = [];
     try {
-      decks = findRatedDecks(data, filter.selection(), form.elements.sort.value);
+      const wanted = { ...filter.selection(), towerTroop: towerTroop() };
+      decks = findRatedDecks(data, wanted, form.elements.sort.value);
       status.textContent = decks.length
         ? `${countDecks(decks.length)} from ${data.battles.toLocaleString()} ranked battles. ` +
           "Select one to open it in the game."
-        : "No deck with enough games matches. Try fewer cards.";
+        : "No deck with enough games matches. Try fewer cards or any tower troop.";
     } catch (error) {
       status.textContent = error.message;
     }

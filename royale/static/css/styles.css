@@ -281,6 +281,7 @@ button:disabled {
 
 .card-filter,
 .chips,
+.toolbar .tower-select,
 .toolbar .segments:last-child {
   grid-column: 1 / -1;
 }
@@ -343,15 +344,16 @@ button:disabled {
 
 @media (min-width: 60rem) {
   .toolbar {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto auto auto;
   }
 
-  .card-filter {
+  .card-filter,
+  .toolbar .tower-select {
     grid-column: auto;
   }
 
   .toolbar .segments:last-child {
-    grid-column: 2 / -1;
+    grid-column: 3 / -1;
   }
 
   .chips {
@@ -564,6 +566,26 @@ a.deck:hover {
 
 a.deck {
   text-decoration: none;
+}
+
+/* The tower troop of a deck: small, so that the cards stay what one sees. */
+.deck-elixir .tower-troop,
+.rated-deck-head .tower-troop {
+  width: 1.6rem;
+  height: 1.9rem;
+  aspect-ratio: auto;
+  object-fit: contain;
+  transform: none;
+}
+
+.deck-elixir {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.deck-elixir .tower-troop {
+  margin: -0.3rem 0 -0.3rem auto;
 }
 
 /* The pictures have wide transparent edges. */

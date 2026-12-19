@@ -7,6 +7,7 @@
 <h1>Deck Win Rates</h1>
 <form id="deck-search" class="toolbar">
   {% include "_card_filter.html" %}
+  {% include "_tower_select.html" %}
   <fieldset class="segments">
     <legend class="visually-hidden">Sort by</legend>
     {% for value, label, note in [
@@ -50,6 +51,10 @@
       <b>Win rate</b> is wins divided by games. <b>Usage rate</b> is the share of
       all decks played. Both players' decks count in every battle. The few draws
       are left out.
+    </li>
+    <li>
+      Each deck shows the tower troop most often used with it, and the tower troop
+      filter goes by that one. The numbers include games with any tower troop.
     </li>
     <li>
       Only decks with at least <b data-value="minGames"></b> games and

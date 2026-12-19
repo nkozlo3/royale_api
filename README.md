@@ -3,7 +3,7 @@
 A site for finding Clash Royale decks that top players actually use.
 
 - **Find Meta Decks**: search decks by the cards they must or must not contain,
-  at random or by popularity, and open one in the game with a click.
+  and by tower troop, at random or by popularity, and open one in the game with a click.
 - **Home**: the best decks, the most used cards and your war decks at a glance.
 - **Finish Your War Decks**: build four decks that share no cards. Pick the cards
   you want and fill the rest from meta decks, or paste a deck link from the game.
@@ -55,7 +55,7 @@ wsgi.py               entry point for flask
 royale/
   __init__.py         create_app()
   config.py           settings, read from the environment or .env
-  models.py           Card, Deck, DeckCard, Crawl, CrawlDeck
+  models.py           Card, TowerTroop, Deck, DeckCard, Crawl, CrawlDeck
   routes.py           the pages, decks.json and win_rates.json
   cli.py              flask seed, flask sync, flask crawl, flask export
   _headers            security headers for Netlify
@@ -74,6 +74,7 @@ royale/
     card_filter.js    choosing cards to search for or leave out
     card_picker.js    choosing the card for a war deck slot
     deck_link.js      reading and creating deck links
+    tower_troops.js   the tower troop filter and icon
     search_url.js     the chosen cards in the address of the search page
     war_deck_store.js keeping the war decks in the browser
     deck_view.js      drawing decks, including which slot shows which form

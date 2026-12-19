@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import func, select
 
 from royale.extensions import db
-from royale.models import Card, Deck, DeckCard, utcnow
+from royale.models import Card, Deck, DeckCard, TowerTroop, utcnow
 from royale.services import sync
 from royale.services.royale_client import RoyaleAPIError
 
@@ -25,6 +25,9 @@ class FakeClient:
 
     def cards(self):
         return self._cards
+
+    def tower_troops(self):
+        return [{"id": 159, "name": "Cannoneer", "iconUrls": {"medium": "t.png"}}]
 
     def top_players(self, location_id):
         return [{"tag": tag} for tag in self._players]
@@ -68,6 +71,14 @@ def test_sync_cards_inserts_updates_and_retires(app):
     assert db.session.get(Card, 1).name == "Knight"
     assert db.session.get(Card, 50).elixir is None
     assert not db.session.get(Card, 2).active
+
+
+def test_sync_cards_stores_tower_troops(app):
+    for _ in range(2):  # a second sync updates rather than duplicates
+        sync.sync_cards(FakeClient([with_forms()]))
+    troop = db.session.scalars(select(TowerTroop)).one()
+    assert (troop.id, troop.name, troop.picture_url) == (159, "Cannoneer", "t.png")
+    assert app.test_client().get("/decks.json").json["tower_troops"][0]["name"] == "Cannoneer"
 
 
 def test_card_forms_follow_the_api_over_time(app):

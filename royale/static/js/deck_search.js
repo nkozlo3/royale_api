@@ -39,12 +39,20 @@ function sample(items, count) {
  *   query     card names, comma separated; ! in front of a name excludes it
  *   include   ids of cards the decks must contain, besides those in the query
  *   exclude   ids of cards they must not contain
+ *   towerTroop  id of the tower troop they must use, or null for any
  *   popular   most popular decks first instead of a random selection
  * Throws an Error to show to the user if the search makes no sense.
  */
 export function searchDecks(
   { cards, decks },
-  { query = "", include = [], exclude = [], popular = false, limit = DEFAULT_LIMIT }
+  {
+    query = "",
+    include = [],
+    exclude = [],
+    towerTroop = null,
+    popular = false,
+    limit = DEFAULT_LIMIT,
+  }
 ) {
   const typed = parseQuery(query, cards);
   const wanted = new Set([...typed.include, ...include]);
@@ -60,7 +68,8 @@ export function searchDecks(
   }
 
   const matches = decks.filter(
-    ({ card_ids }) =>
+    ({ card_ids, tower_troop_id }) =>
+      (towerTroop === null || tower_troop_id === towerTroop) &&
       [...wanted].every((id) => card_ids.includes(id)) &&
       !card_ids.some((id) => unwanted.has(id))
   );

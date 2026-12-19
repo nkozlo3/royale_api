@@ -69,7 +69,7 @@ def test_query_count_does_not_depend_on_number_of_decks(client):
         db.engine, "before_cursor_execute", lambda *args: statements.append(args[2])
     )
     assert len(exported_decks(client)) == 2
-    assert len(statements) == 4
+    assert len(statements) == 5
 
 
 def test_export_contains_only_the_public_site(app, tmp_path):

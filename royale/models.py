@@ -23,6 +23,14 @@ class Card(db.Model):
     active = db.Column(db.Boolean, nullable=False, default=True)
 
 
+class TowerTroop(db.Model):
+    """The card on the crown towers. Not one of the eight cards of a deck."""
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=False)  # Supercell's
+    name = db.Column(db.String(100), nullable=False)
+    picture_url = db.Column(db.String(255), nullable=False)
+
+
 class Deck(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     # The eight card ids, sorted and comma-joined, so that the same deck in a

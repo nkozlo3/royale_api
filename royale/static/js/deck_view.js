@@ -1,5 +1,6 @@
 import { copyDeckUrl } from "./deck_link.js";
 import { element } from "./dom.js";
+import { towerIcon } from "./tower_troops.js";
 
 // Which special form a card takes in each slot of a deck, in order of
 // preference. The third slot accepts both; later slots have no special forms.
@@ -59,8 +60,8 @@ export function averageElixir(cardIds, cards) {
   return costs.length ? costs.reduce((sum, cost) => sum + cost, 0) / costs.length : null;
 }
 
-/** Like deckLink, with the average elixir at the top. */
-export function deckLinkWithElixir(deck, cards) {
+/** Like deckLink, with the average elixir and the tower troop at the top. */
+export function deckLinkWithElixir(deck, cards, towerTroops) {
   const link = deckLink(deck, cards);
   const elixir = averageElixir(deck.card_ids, cards);
   if (elixir !== null) {
@@ -68,7 +69,10 @@ export function deckLinkWithElixir(deck, cards) {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     });
-    link.prepend(element("span", "deck-elixir", element("b", "", average), " elixir"));
+    const line = element("span", "deck-elixir", element("b", "", average), " elixir");
+    const icon = towerIcon(deck, towerTroops);
+    if (icon) line.append(icon);
+    link.prepend(line);
   }
   return link;
 }
