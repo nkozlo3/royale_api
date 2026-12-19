@@ -65,9 +65,18 @@ the notes freely; restart the server afterwards.
 The page has menus for three free models and how much effort they put into an
 answer; `gemini-3.5-flash-lite` is selected unless `GEMINI_MODEL` says otherwise.
 
+One visitor can ask 5 questions a minute and everyone together 100 a day; change
+this with `CHAT_PER_MINUTE` and `CHAT_PER_DAY`. These counts reset when the server
+restarts. `python -m royale.chat.redteam` sends the real model some hostile
+questions so that you can read how it answers.
+
 The key is only read from the environment, never from `.env`. Create one at
 https://aistudio.google.com/apikey. Before putting the chat online, read Google's
 API terms: they restrict apps that people under 18 are likely to use.
+
+Still missing before the chat could go online: a CAPTCHA, limits that survive
+restarts and cover all server processes, usage monitoring, a privacy notice, and a
+model provider whose terms allow the audience.
 
 ## Layout
 

@@ -18,6 +18,9 @@ def load_config(instance_path):
     return {
         "CHAT_ENABLED": chat_enabled,
         "GEMINI_API_KEY": gemini_api_key,
+        # Questions per minute from one visitor, and per day from everyone.
+        "CHAT_PER_MINUTE": int(os.getenv("CHAT_PER_MINUTE") or 5),
+        "CHAT_PER_DAY": int(os.getenv("CHAT_PER_DAY") or 100),
         "GEMINI_MODEL": os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite",
         "SQLALCHEMY_DATABASE_URI": _database_uri(instance_path),
         # MySQL drops idle connections; check them before use.

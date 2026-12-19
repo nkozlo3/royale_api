@@ -5,6 +5,7 @@ It is its own blueprint, with its own templates and static files, so that
 only registers it when CHAT_ENABLED is set.
 """
 
+import math
 from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, render_template, request
@@ -15,11 +16,14 @@ from ..models import Card, TowerTroop
 from ..services.deck_store import DECK_SIZE
 from .coach import MODELS, CoachError, ask_gemini, efforts
 from .knowledge import find_notes
+from .protection import RateLimiter, Signer
 
 MAX_MESSAGE_LENGTH = 1000
 # Earlier messages sent along for follow-up questions: five questions and answers.
 MAX_HISTORY = 10
 MAX_REPLY_LENGTH = 8000
+# Comfortably more than a question with the longest history.
+MAX_REQUEST_BYTES = 256 * 1024
 
 chat_bp = Blueprint(
     "chat",
@@ -80,7 +84,9 @@ def read_history(value):
     """Return the earlier messages sent with a question as (role, text) pairs.
 
     The browser keeps the conversation, so anyone can make one up: it must be
-    questions and answers in turn, within limits. Raises ValueError.
+    questions and answers in turn, within limits, or ValueError is raised. An
+    answer we did not sign is left out along with its question: it could put words
+    in the coach's mouth. That also happens to honest ones after a restart.
     """
     if value is None:
         return []
@@ -94,7 +100,14 @@ def read_history(value):
         if not isinstance(text, str) or not 0 < len(text) <= limit or turn.get("role") != role:
             raise problem
         history.append((role, text))
-    return history
+    signer = current_app.extensions["chat_signer"]
+    pairs = zip(history[::2], history[1::2], value[1::2])
+    return [
+        turn
+        for question, answer, sent in pairs
+        if signer.is_genuine(answer[1], sent.get("signature"))
+        for turn in (question, answer)
+    ]
 
 
 def read_tower_troop(value):
@@ -108,6 +121,20 @@ def read_tower_troop(value):
     if type(value) is not int or value not in names:
         raise ValueError("That tower troop is not known here.")
     return names[value]
+
+
+@chat_bp.record_once
+def set_up(state):
+    config = state.app.config
+    state.app.extensions["chat_limiter"] = RateLimiter(
+        config["CHAT_PER_MINUTE"], config["CHAT_PER_DAY"]
+    )
+    state.app.extensions["chat_signer"] = Signer()
+
+
+@chat_bp.before_request
+def limit_size():
+    request.max_content_length = MAX_REQUEST_BYTES
 
 
 @chat_bp.get("/")
@@ -124,7 +151,10 @@ def page():
 def send_message():
     # get_json only accepts application/json, which other websites cannot send
     # here without permission.
-    body = request.get_json()
+    try:
+        body = request.get_json()
+    except RecursionError:  # absurdly deeply nested
+        body = None
     message = body.get("message") if isinstance(body, dict) else None
     if not isinstance(message, str) or not message.strip():
         return jsonify(error="Type a message first."), 400
@@ -142,6 +172,11 @@ def send_message():
     config = current_app.config
     if not config["GEMINI_API_KEY"]:
         return jsonify(error="The server was started without GEMINI_API_KEY."), 503
+    # Last, so that only questions that reach the model count.
+    refusal = current_app.extensions["chat_limiter"].take(request.remote_addr)
+    if refusal:
+        reason, wait = refusal
+        return jsonify(error=reason), 429, {"Retry-After": str(math.ceil(wait))}
     notes = find_notes(
         config["GEMINI_API_KEY"],
         message,
@@ -166,4 +201,6 @@ def send_message():
         )
     except CoachError as error:
         return jsonify(error=str(error)), 502
-    return jsonify(reply=reply[:MAX_REPLY_LENGTH])
+    reply = reply[:MAX_REPLY_LENGTH]
+    signature = current_app.extensions["chat_signer"].sign(reply)
+    return jsonify(reply=reply, signature=signature)

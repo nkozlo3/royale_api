@@ -57,7 +57,7 @@ async function ask(question) {
   if (!response.ok || !data.reply) {
     throw new Error(data.error ?? "The coach could not answer. Please try again.");
   }
-  return data.reply;
+  return data;
 }
 
 async function submit() {
@@ -72,13 +72,14 @@ async function submit() {
     waiting.querySelector("p").textContent = "Still thinking. This can take up to a minute…";
   }, SLOW_AFTER_MS);
   try {
-    const reply = await ask(question);
+    const { reply, signature } = await ask(question);
     waiting.remove();
     addMessage("coach", reply);
     history = [
       ...history,
       { role: "user", text: question },
-      { role: "coach", text: reply },
+      // The server only takes back answers with its signature.
+      { role: "coach", text: reply, signature },
     ].slice(-MAX_HISTORY);
   } catch (error) {
     waiting.remove();
