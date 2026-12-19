@@ -1539,6 +1539,18 @@ html:has(#toast:not([hidden])) {
   }
 }
 
+/* Small phones: keep the tower troop inside a win rate result. */
+@media (max-width: 22rem) {
+  .rated-deck-head {
+    gap: 0.35rem;
+  }
+
+  .rated-deck-head .tower-troop {
+    width: 1.2rem;
+    height: 1.45rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
