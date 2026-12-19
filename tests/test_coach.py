@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from royale.chat.coach import CoachError, ask_gemini, deck_note
+from royale.chat.coach import MODELS, CoachError, ask_gemini, deck_note
 
 
 @pytest.fixture
@@ -78,13 +78,21 @@ def test_request_and_reply(google):
 
 
 @pytest.mark.parametrize(
-    "status, message", [(429, "free limit"), (403, "set up"), (500, "could not")]
+    "status, message", [(429, "free limit"), (403, "could not be used"), (500, "could not")]
 )
 def test_errors_are_explained_and_not_retried(google, status, message):
     google.status = status
     with pytest.raises(CoachError, match=message):
         ask()
     assert len(google.requests) == 1
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_each_model_thinks_as_little_as_it_can_unless_told_otherwise(google, model):
+    ask_gemini("fake-key", model, [], [], "Hi")
+    ask_gemini("fake-key", model, [], [], "Hi", effort="high")
+    levels = [r["generation_config"]["thinking_level"] for r in google.requests]
+    assert levels == [MODELS[model][1][0], "high"]
 
 
 def test_timing_is_logged_without_the_conversation(google, caplog, monkeypatch):
@@ -108,5 +116,8 @@ def test_deck_note_says_which_cards_are_special():
     note = deck_note([(0, card("A", **both)), (1, card("B", **both)), (3, card("C", **both))])
     assert "A: 3 elixir, rare, evolved" in note
     assert "B: 3 elixir, rare, as hero" in note
-    assert note.endswith("C: 3 elixir, rare")
+    assert "C: 3 elixir, rare\n" in note
     assert "not added" in deck_note([])
+    assert "not said which tower troop" in deck_note([])
+    assert "crown towers: Cannoneer." in deck_note([], "Cannoneer")
+    assert "crown towers: Cannoneer." in deck_note([(3, card("C"))], "Cannoneer")

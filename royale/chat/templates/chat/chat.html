@@ -16,6 +16,13 @@
       <button class="button small quiet" id="coach-deck-clear" type="button">Clear</button>
     </div>
     <div class="deck" id="coach-slots"></div>
+    <div id="coach-tower" hidden>
+      <span id="coach-tower-picture"></span>
+      <label for="coach-tower-select">Tower troop</label>
+      <select class="card-input" id="coach-tower-select">
+        <option value="">Not set</option>
+      </select>
+    </div>
     <form id="coach-deck-form">
       <input
         class="card-input small"
@@ -56,6 +63,17 @@
       <button class="button primary" type="submit">Send</button>
     </form>
   </div>
+  <div id="chat-model-row">
+    <label for="chat-model">Model</label>
+    <select class="card-input" id="chat-model">
+      {% for id, (name, efforts) in models.items() %}
+      <option value="{{ id }}" data-efforts="{{ efforts | join(' ') }}" {% if id == default_model %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <label for="chat-effort">Effort</label>
+    <select class="card-input" id="chat-effort"></select>
+  </div>
+  <p class="hint">More effort can give better answers, but they take longer.</p>
   <p class="hint">
     Answers come from Google's Gemini and can be wrong. Don't include personal
     details: Google may use what you send to improve its products.

@@ -7,6 +7,7 @@ import { isDeckLink, parseDeckLink } from "/static/js/deck_link.js";
 import { DECK_SIZE } from "/static/js/deck_search.js";
 import { averageElixir, cardImage, slotName } from "/static/js/deck_view.js";
 import { element } from "/static/js/dom.js";
+import { towerIcon } from "/static/js/tower_troops.js";
 
 const panel = document.getElementById("coach-deck");
 const slots = document.getElementById("coach-slots");
@@ -14,17 +15,23 @@ const form = document.getElementById("coach-deck-form");
 const input = document.getElementById("coach-deck-input");
 const status = document.getElementById("coach-deck-status");
 const clear = document.getElementById("coach-deck-clear");
+const towerSelect = document.getElementById("coach-tower-select");
 
 /**
- * Wire up the panel. Returns a function giving the deck to send with a question:
- * a card id or null per slot, or null without any card.
+ * Wire up the panel. Returns a function giving what to send with a question:
+ *   deck        a card id or null per slot, or null without any card
+ *   towerTroop  id of the tower troop, or null
  */
 export function setUpDeckInput() {
   let deck = Array(DECK_SIZE).fill(null);
   const chosen = () => deck.filter((id) => id !== null);
 
+  const towerTroop = () => (towerSelect.value ? Number(towerSelect.value) : null);
+
   async function start() {
-    const { cards } = await loadData();
+    const { cards, towerTroops } = await loadData();
+    for (const { id, name } of towerTroops.values()) towerSelect.append(new Option(name, id));
+    document.getElementById("coach-tower").hidden = !towerTroops.size;
     const openPicker = createCardPicker(cards);
     addCardAutocomplete(input, cards);
 
@@ -64,17 +71,25 @@ export function setUpDeckInput() {
       const elixir = averageElixir(chosen(), cards);
       document.getElementById("coach-deck-elixir").textContent =
         elixir === null ? "" : `, ${elixir.toFixed(1)} average elixir`;
-      clear.disabled = !size;
+      clear.disabled = !size && towerTroop() === null;
+    }
+
+    function setTowerTroop(id) {
+      towerSelect.value = towerTroops.has(id) ? String(id) : "";
+      const icon = towerIcon({ tower_troop_id: towerTroop() }, towerTroops);
+      document.getElementById("coach-tower-picture").replaceChildren(...(icon ? [icon] : []));
+      clear.disabled = !chosen().length && towerTroop() === null;
     }
 
     /** Replace the deck with the one in a link from the game. */
     function importLink(text) {
       try {
-        const { cardIds } = parseDeckLink(text);
+        const { cardIds, towerTroopId } = parseDeckLink(text);
         if (!cardIds.every((id) => cards.has(id))) {
           throw new Error("That deck has a card this site does not know yet.");
         }
         setDeck(cardIds);
+        setTowerTroop(towerTroopId);
         input.value = "";
       } catch (error) {
         status.textContent = error.message;
@@ -117,7 +132,10 @@ export function setUpDeckInput() {
       if (isDeckLink(input.value)) importLink(input.value);
       else addNames(input.value);
     });
+    towerSelect.addEventListener("change", () => setTowerTroop(towerTroop()));
     clear.addEventListener("click", () => {
+      towerSelect.value = "";
+      setTowerTroop(null);
       setDeck(Array(DECK_SIZE).fill(null));
       input.focus();
     });
@@ -129,5 +147,5 @@ export function setUpDeckInput() {
   // Without the cards the panel stays hidden and questions can still be asked.
   start().catch((error) => console.error("The deck panel could not be set up.", error));
 
-  return () => (chosen().length ? deck : null);
+  return () => ({ deck: chosen().length ? deck : null, towerTroop: towerTroop() });
 }

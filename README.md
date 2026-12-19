@@ -57,6 +57,14 @@ read -rsp "Gemini API key: " GEMINI_API_KEY; echo; export GEMINI_API_KEY
 CHAT_ENABLED=1 flask run
 ```
 
+With each question the model also gets notes about the cards involved
+(`royale/chat/notes/cards.json`), the closest sections of
+`royale/chat/notes/strategy.md` and, for a full deck, its recorded win rate. Edit
+the notes freely; restart the server afterwards.
+
+The page has menus for three free models and how much effort they put into an
+answer; `gemini-3.5-flash-lite` is selected unless `GEMINI_MODEL` says otherwise.
+
 The key is only read from the environment, never from `.env`. Create one at
 https://aistudio.google.com/apikey. Before putting the chat online, read Google's
 API terms: they restrict apps that people under 18 are likely to use.

@@ -5,13 +5,16 @@ It is its own blueprint, with its own templates and static files, so that
 only registers it when CHAT_ENABLED is set.
 """
 
+from pathlib import Path
+
 from flask import Blueprint, current_app, jsonify, render_template, request
 from sqlalchemy import select
 
 from ..extensions import db
-from ..models import Card
+from ..models import Card, TowerTroop
 from ..services.deck_store import DECK_SIZE
-from .coach import CoachError, ask_gemini
+from .coach import MODELS, CoachError, ask_gemini, efforts
+from .knowledge import find_notes
 
 MAX_MESSAGE_LENGTH = 1000
 # Earlier messages sent along for follow-up questions: five questions and answers.
@@ -25,6 +28,31 @@ chat_bp = Blueprint(
     template_folder="templates",
     static_folder="static",
 )
+
+
+def model_names():
+    """The models to choose from as {id: name}, including the configured default."""
+    default = current_app.config["GEMINI_MODEL"]
+    names = {model: name for model, (name, _) in MODELS.items()}
+    return names if default in names else {default: default, **names}
+
+
+def read_model(value):
+    """Return the model to ask. Only those on the menu: others might cost money."""
+    if value is None:
+        return current_app.config["GEMINI_MODEL"]
+    if not isinstance(value, str) or value not in model_names():
+        raise ValueError("That model is not available.")
+    return value
+
+
+def read_effort(value, model):
+    """Return how hard the model should think, or None for its quickest level."""
+    if value is None:
+        return None
+    if value not in efforts(model):
+        raise ValueError("That effort level is not available for this model.")
+    return value
 
 
 def read_deck(value):
@@ -69,9 +97,27 @@ def read_history(value):
     return history
 
 
+def read_tower_troop(value):
+    """Return the name of the tower troop sent with a message, or None without one.
+
+    Raises ValueError for anything but the id of a known tower troop.
+    """
+    if value is None:
+        return None
+    names = {troop.id: troop.name for troop in db.session.scalars(select(TowerTroop))}
+    if type(value) is not int or value not in names:
+        raise ValueError("That tower troop is not known here.")
+    return names[value]
+
+
 @chat_bp.get("/")
 def page():
-    return render_template("chat/chat.html", max_length=MAX_MESSAGE_LENGTH)
+    return render_template(
+        "chat/chat.html",
+        max_length=MAX_MESSAGE_LENGTH,
+        models={m: (name, efforts(m)) for m, name in model_names().items()},
+        default_model=current_app.config["GEMINI_MODEL"],
+    )
 
 
 @chat_bp.post("/messages")
@@ -87,15 +133,36 @@ def send_message():
     try:
         deck = read_deck(body.get("deck"))
         history = read_history(body.get("history"))
+        tower_troop = read_tower_troop(body.get("towerTroop"))
+        model = read_model(body.get("model"))
+        effort = read_effort(body.get("effort"), model)
     except ValueError as error:
         return jsonify(error=str(error)), 400
 
     config = current_app.config
     if not config["GEMINI_API_KEY"]:
         return jsonify(error="The server was started without GEMINI_API_KEY."), 503
+    notes = find_notes(
+        config["GEMINI_API_KEY"],
+        message,
+        history,
+        deck,
+        db.session.scalars(select(Card).where(Card.active)).all(),
+        Path(current_app.instance_path) / "coach_embeddings.json",
+        config["META_WINDOW_DAYS"],
+        config["WIN_RATE_MIN_GAMES"],
+        tower_troop,
+    )
     try:
         reply = ask_gemini(
-            config["GEMINI_API_KEY"], config["GEMINI_MODEL"], deck, history, message
+            config["GEMINI_API_KEY"],
+            model,
+            deck,
+            history,
+            message,
+            notes,
+            tower_troop,
+            effort,
         )
     except CoachError as error:
         return jsonify(error=str(error)), 502

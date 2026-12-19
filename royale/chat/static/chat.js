@@ -6,6 +6,20 @@ const input = document.getElementById("chat-input");
 const send = form.querySelector("button");
 const log = document.getElementById("chat-log");
 const starters = document.getElementById("chat-starters");
+const model = document.getElementById("chat-model");
+const effort = document.getElementById("chat-effort");
+const chosenEffort = new Map(); // model -> the level picked for it
+
+/** Offer the levels of the selected model. */
+function showEfforts() {
+  const levels = model.selectedOptions[0].dataset.efforts.split(" ");
+  const name = (level) => level[0].toUpperCase() + level.slice(1);
+  effort.replaceChildren(...levels.map((level) => new Option(name(level), level)));
+  effort.value = chosenEffort.get(model.value) ?? levels[0];
+}
+model.addEventListener("change", showEfforts);
+effort.addEventListener("change", () => chosenEffort.set(model.value, effort.value));
+showEfforts();
 
 const currentDeck = setUpDeckInput();
 // Sent along so that follow-up questions work. The server takes at most this many.
@@ -31,7 +45,13 @@ async function ask(question) {
   const response = await fetch("/chat/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: question, deck: currentDeck(), history }),
+    body: JSON.stringify({
+      message: question,
+      ...currentDeck(),
+      history,
+      model: model.value,
+      effort: effort.value,
+    }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.reply) {

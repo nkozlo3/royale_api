@@ -1,23 +1,34 @@
+import re
+
 import pytest
 
 import royale.chat
 from royale import create_app
 from royale.chat.coach import CoachError
 from royale.extensions import db
+from royale.models import TowerTroop
 from royale.services.deck_store import upsert_cards
 from royale.services.export import export_site
 
 
+@pytest.fixture
+def models():
+    """The models that were asked."""
+    return []
+
+
 @pytest.fixture(autouse=True)
-def asked(monkeypatch):
+def asked(monkeypatch, models):
     """Stand in for Gemini, so that no test calls it. Returns what it was asked."""
     calls = []
 
-    def fake(api_key, model, slots, history, question):
-        calls.append((slots, history, question))
+    def fake(api_key, model, slots, history, question, notes, tower_troop, effort):
+        calls.append((slots, history, question, tower_troop))
+        models.append((model, effort))
         return "A fake answer."
 
     monkeypatch.setattr(royale.chat, "ask_gemini", fake)
+    monkeypatch.setattr(royale.chat, "find_notes", lambda *args: "")
     return calls
 
 
@@ -27,6 +38,7 @@ def make_app(tmp_path, enabled):
             "TESTING": True,
             "CHAT_ENABLED": enabled,
             "GEMINI_API_KEY": "fake-key",
+            "GEMINI_MODEL": "gemini-3.5-flash-lite",
             "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'chat.db'}",
         }
     )
@@ -44,6 +56,8 @@ def chat(tmp_path):
                 for i in range(1, 10)
             ]
         )
+        db.session.add(TowerTroop(id=5, name="Cannoneer", picture_url="x"))
+        db.session.commit()
         yield app.test_client()
         db.session.remove()
         db.engine.dispose()
@@ -76,7 +90,7 @@ def test_reply(chat, asked):
         "/chat/messages", json={"message": "How do I play Hog?", "history": history}
     )
     assert response.json == {"reply": "A fake answer."}
-    assert asked == [([], [("user", "Hi"), ("coach", "Hello")], "How do I play Hog?")]
+    assert asked == [([], [("user", "Hi"), ("coach", "Hello")], "How do I play Hog?", None)]
 
 
 @pytest.mark.parametrize(
@@ -133,6 +147,41 @@ def test_deck_is_read_in_slot_order(chat, asked):
 )
 def test_bad_decks_are_rejected(chat, deck):
     assert ask(chat, deck).status_code == 400
+
+
+def test_tower_troop_is_passed_on(chat, asked):
+    body = {"message": "Help", "towerTroop": 5}
+    assert chat.post("/chat/messages", json=body).status_code == 200
+    assert asked[0][3] == "Cannoneer"
+
+
+@pytest.mark.parametrize("troop", [6, "5", 5.0, True, [5], 10**30])
+def test_bad_tower_troops_are_rejected(chat, asked, troop):
+    body = {"message": "Help", "towerTroop": troop}
+    assert chat.post("/chat/messages", json=body).status_code == 400
+    assert not asked
+
+
+def test_the_model_can_be_chosen(chat, models):
+    for body in [{}, {"model": "gemini-3.8-flash", "effort": "high"}]:
+        assert chat.post("/chat/messages", json={"message": "Hi"} | body).status_code == 200
+    assert models == [("gemini-3.5-flash-lite", None), ("gemini-3.8-flash", "high")]
+    page = chat.get("/chat/").text
+    assert re.search(r'value="gemini-3.5-flash-lite"[^>]* selected>', page)
+
+
+@pytest.mark.parametrize("model", ["gemini-4-carbon", "gemini-3.6-flash", "", 5, ["gemini-helium"]])
+def test_only_models_on_the_menu_are_asked(chat, models, model):
+    body = {"message": "Hi", "model": model}
+    assert chat.post("/chat/messages", json=body).status_code == 400
+    assert not models
+
+
+@pytest.mark.parametrize("effort", ["minimal", "xhigh", "", 1, ["low"]])
+def test_effort_must_suit_the_model(chat, models, effort):
+    body = {"message": "Hi", "model": "gemini-3.8-flash", "effort": effort}
+    assert chat.post("/chat/messages", json=body).status_code == 400
+    assert not models
 
 
 def test_only_json_is_accepted(chat):
