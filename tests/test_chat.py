@@ -1,6 +1,8 @@
 import pytest
 
 from royale import create_app
+from royale.extensions import db
+from royale.services.deck_store import upsert_cards
 from royale.services.export import export_site
 
 
@@ -16,7 +18,19 @@ def make_app(tmp_path, enabled):
 
 @pytest.fixture
 def chat(tmp_path):
-    return make_app(tmp_path, True).test_client()
+    """Client of an app with the chat on and cards 1-9."""
+    app = make_app(tmp_path, True)
+    with app.app_context():
+        db.create_all()
+        upsert_cards(
+            [
+                {"id": i, "name": f"Card {i}", "rarity": "common", "picture_url": "x"}
+                for i in range(1, 10)
+            ]
+        )
+        yield app.test_client()
+        db.session.remove()
+        db.engine.dispose()
 
 
 def test_chat_is_off_unless_enabled(tmp_path):
@@ -49,6 +63,22 @@ def test_reply(chat):
 @pytest.mark.parametrize("body", [{}, {"message": "  "}, {"message": 5}, {"message": "a" * 1001}, []])
 def test_bad_messages_are_rejected(chat, body):
     assert chat.post("/chat/messages", json=body).status_code == 400
+
+
+def ask(chat, deck):
+    return chat.post("/chat/messages", json={"message": "Help", "deck": deck})
+
+
+def test_deck_is_read_in_slot_order(chat):
+    response = ask(chat, [3, None, 1, None, None, None, None, None])
+    assert "2 of 8 cards: Card 3, Card 1." in response.json["reply"]
+
+
+@pytest.mark.parametrize(
+    "deck", ["1,2", {}, [1, 1], [True], [1.0], ["1"], [99], [10**30], list(range(1, 10))]
+)
+def test_bad_decks_are_rejected(chat, deck):
+    assert ask(chat, deck).status_code == 400
 
 
 def test_only_json_is_accepted(chat):

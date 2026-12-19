@@ -2,11 +2,12 @@ import { matchCards } from "./card_lookup.js";
 import { cardImage, slotName, suitsSlot } from "./deck_view.js";
 
 /**
- * Wire up the #picker dialog in war_decks.html. Returns a function that opens it:
+ * Wire up the #picker dialog in _card_picker.html. Returns a function that opens it:
  *   title      heading of the dialog
  *   slot       slot (0-7) the card is for
  *   current    id of the card that is in it now, or null
  *   usedIn     Map from id to the number of the deck a card is already in
+ *   usedNote   optional text for those cards, instead of naming the deck
  *   onChoose   called with the chosen card id, or null to empty the slot
  */
 export function createCardPicker(cards) {
@@ -38,7 +39,9 @@ export function createCardPicker(cards) {
       tile.disabled = true;
       const note = document.createElement("small");
       note.textContent =
-        card.id === request.current ? "This slot" : `In deck ${request.usedIn.get(card.id)}`;
+        card.id === request.current
+          ? "This slot"
+          : (request.usedNote ?? `In deck ${request.usedIn.get(card.id)}`);
       tile.append(note);
     }
     tile.addEventListener("click", () => choose(card.id));

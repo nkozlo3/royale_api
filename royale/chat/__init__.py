@@ -6,6 +6,11 @@ only registers it when CHAT_ENABLED is set.
 """
 
 from flask import Blueprint, jsonify, render_template, request
+from sqlalchemy import select
+
+from ..extensions import db
+from ..models import Card
+from ..services.deck_store import DECK_SIZE
 
 MAX_MESSAGE_LENGTH = 1000
 PLACEHOLDER_REPLY = (
@@ -19,6 +24,27 @@ chat_bp = Blueprint(
     template_folder="templates",
     static_folder="static",
 )
+
+
+def read_deck(value):
+    """Return the cards of the deck sent with a message, in slot order.
+
+    `value` is a list with a card id or None per slot, or None without a deck.
+    Never trust it: it can be anything. Raises ValueError with a message to show.
+    """
+    if value is None:
+        return []
+    if not isinstance(value, list) or len(value) > DECK_SIZE:
+        raise ValueError("That is not a deck.")
+    ids = [card_id for card_id in value if card_id is not None]
+    # type() rather than isinstance(): True and False are ints too.
+    if any(type(card_id) is not int for card_id in ids) or len(set(ids)) != len(ids):
+        raise ValueError("That is not a deck.")
+    # All cards, not only these: a huge number would crash a database query.
+    cards = {card.id: card for card in db.session.scalars(select(Card))}
+    if not set(ids) <= cards.keys():
+        raise ValueError("That deck has a card this site does not know.")
+    return [cards[card_id] for card_id in ids]
 
 
 @chat_bp.get("/")
@@ -36,4 +62,12 @@ def send_message():
         return jsonify(error="Type a message first."), 400
     if len(message) > MAX_MESSAGE_LENGTH:
         return jsonify(error=f"Keep it under {MAX_MESSAGE_LENGTH} characters."), 400
-    return jsonify(reply=PLACEHOLDER_REPLY)
+    try:
+        deck = read_deck(body.get("deck"))
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    reply = PLACEHOLDER_REPLY
+    if deck:
+        names = ", ".join(card.name for card in deck)
+        reply += f" I received {len(deck)} of {DECK_SIZE} cards: {names}."
+    return jsonify(reply=reply)

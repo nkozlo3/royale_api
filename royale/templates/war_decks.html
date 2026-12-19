@@ -18,32 +18,7 @@
 <h2>Decks from your unused cards</h2>
 {% include "_deck_search_form.html" %}
 
-<dialog id="picker" aria-labelledby="picker-title">
-  <div class="picker-head">
-    <h2 id="picker-title" tabindex="-1"></h2>
-    <button class="button small" id="picker-clear" type="button">Remove</button>
-    <button class="button small" id="picker-close" type="button">Close</button>
-    <input
-      class="card-input"
-      id="picker-search"
-      type="text"
-      autocomplete="off"
-      autocapitalize="off"
-      spellcheck="false"
-      enterkeyhint="done"
-      aria-label="Find a card"
-      placeholder="Find a card"
-    />
-    <div id="rarities" role="group" aria-label="Rarity">
-      {% for rarity in ["all", "common", "rare", "epic", "legendary", "champion"] %}
-      <button type="button" data-rarity="{{ rarity }}" aria-pressed="false">
-        {{ rarity | capitalize }}
-      </button>
-      {% endfor %}
-    </div>
-  </div>
-  <div id="picker-cards"></div>
-</dialog>
+{% include "_card_picker.html" %}
 
 <div id="toast" hidden>
   <p role="status"></p>

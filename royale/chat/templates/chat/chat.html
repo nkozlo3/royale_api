@@ -7,7 +7,27 @@
 {% block content %}
 <div class="coach">
   <h1>Deck Coach</h1>
-  <p class="hint">Ask how to play a deck, or anything else about Clash Royale.</p>
+  <p class="hint">Ask how to play a deck, or anything else about Clash Royale. Adding your deck is optional.</p>
+
+  <section class="coach-panel" id="coach-deck" aria-labelledby="coach-deck-title" hidden>
+    <div class="coach-deck-head">
+      <h2 id="coach-deck-title">Your deck</h2>
+      <p><span id="coach-deck-count"></span><span id="coach-deck-elixir"></span></p>
+      <button class="button small quiet" id="coach-deck-clear" type="button">Clear</button>
+    </div>
+    <div class="deck" id="coach-slots"></div>
+    <form id="coach-deck-form">
+      <input
+        class="card-input small"
+        id="coach-deck-input"
+        autocomplete="off"
+        placeholder="Card names or a deck link"
+        aria-label="Card names or a deck link for your deck"
+      />
+      <button class="button small" type="submit">Add</button>
+    </form>
+    <p id="coach-deck-status" role="status"></p>
+  </section>
 
   <div class="coach-panel">
     <div id="chat-log" role="log" aria-label="Conversation" tabindex="0">
@@ -37,4 +57,5 @@
     </form>
   </div>
 </div>
+{% include "_card_picker.html" %}
 {% endblock %}

@@ -1,10 +1,13 @@
 import { element } from "/static/js/dom.js";
+import { setUpDeckInput } from "./deck_input.js";
 
 const form = document.getElementById("chat-form");
 const input = document.getElementById("chat-input");
 const send = form.querySelector("button");
 const log = document.getElementById("chat-log");
 const starters = document.getElementById("chat-starters");
+
+const currentDeck = setUpDeckInput();
 
 /** Add a message to the conversation. The text is never read as HTML. */
 function addMessage(kind, text) {
@@ -24,7 +27,7 @@ async function ask(question) {
   const response = await fetch("/chat/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: question }),
+    body: JSON.stringify({ message: question, deck: currentDeck() }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.reply) {
