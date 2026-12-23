@@ -17,7 +17,7 @@ or a hero if the card has no evolution.
 ## How it works
 
 ```
-your computer (private)                           Netlify (public)
+your computer (private)                           Cloudflare (public)
 Clash Royale API -> flask sync -> SQLite database
                                     -> flask export -> HTML, JS, decks.json -> visitors
 ```
@@ -29,7 +29,7 @@ computer, so there is nothing online that a visitor could change.
 ## Set up your computer
 
 Tested on Python 3.13 and 3.14. Publishing and the JavaScript tests need Node
-22.13 or newer.
+24 or newer.
 
 ```sh
 python3 -m venv venv
@@ -45,38 +45,42 @@ To get current decks, create a key at https://developer.clashroyale.com, copy
 `.env.example` to `.env`, put the key in it as `ROYALE_API_KEY` and run
 `flask sync`. A key only works from the IP address it was created for.
 
-Run the tests with `python -m pytest` and `node --test tests/js/*.test.mjs`.
+Run the tests with `python -m pytest` and `npm test`.
 
-## Deck coach (local only)
+## Deck coach
 
-A chat about decks and the game, answered by Google's Gemini. It is off unless
-`CHAT_ENABLED=1` is set, and `flask export` leaves it out. In your own terminal:
+A chat about decks and the game. A Cloudflare Worker (`worker/`) serves the
+exported site and answers the chat with a model on Workers AI. It needs Node, a
+free Cloudflare account and, once:
 
 ```sh
-read -rsp "Gemini API key: " GEMINI_API_KEY; echo; export GEMINI_API_KEY
-CHAT_ENABLED=1 flask run
+npm install
+cp .dev.vars.example .dev.vars   # then fill in SIGNING_KEY
+npx wrangler login
 ```
 
-With each question the model also gets notes about the cards involved
-(`royale/chat/notes/cards.json`), the closest sections of
-`royale/chat/notes/strategy.md` and, for a full deck, its recorded win rate. Edit
-the notes freely; restart the server afterwards.
+Then run `npm run dev` and open http://localhost:8787/chat/. It exports the site
+first; run `CHAT_ENABLED=1 flask export` again after changing a page. The AI always
+runs on Cloudflare and uses the free daily allowance, also from your computer.
+`flask run` shows the other pages but cannot answer the chat.
 
-The page has menus for three free models and how much effort they put into an
-answer; `gemini-3.5-flash-lite` is selected unless `GEMINI_MODEL` says otherwise.
+With each question the model gets notes about the cards involved
+(`royale/chat/notes/cards.json`), `royale/chat/notes/strategy.md` and, for a full
+deck, its recorded win rate. The models on the menu are in `worker/model.ts`.
 
-One visitor can ask 5 questions a minute and everyone together 100 a day; change
-this with `CHAT_PER_MINUTE` and `CHAT_PER_DAY`. These counts reset when the server
-restarts. `python -m royale.chat.redteam` sends the real model some hostile
-questions so that you can read how it answers.
+Against misuse: a Cloudflare Turnstile check for every question, limits of 5 a
+minute and 20 a day per visitor and 100 a day for everyone (`wrangler.jsonc`, days
+are UTC), strict checks of everything sent, and signed replies.
+`node tests/redteam.mjs` sends hostile questions to the running local server so
+that you can read how the model answers.
 
-The key is only read from the environment, never from `.env`. Create one at
-https://aistudio.google.com/apikey. Before putting the chat online, read Google's
-API terms: they restrict apps that people under 18 are likely to use.
+## Going live
 
-Still missing before the chat could go online: a CAPTCHA, limits that survive
-restarts and cover all server processes, usage monitoring, a privacy notice, and a
-model provider whose terms allow the audience.
+1. In the Cloudflare dashboard, add a Turnstile widget for your site's address.
+2. Put its site key in `wrangler.jsonc` as `TURNSTILE_SITE_KEY`.
+3. `npx wrangler secret put TURNSTILE_SECRET_KEY` (the widget's secret key) and
+   `npx wrangler secret put SIGNING_KEY` (any long random text).
+4. `./publish.sh`
 
 ## Layout
 
@@ -89,7 +93,7 @@ royale/
   models.py           Card, TowerTroop, Deck, DeckCard, Crawl, CrawlDeck
   routes.py           the pages, decks.json and win_rates.json
   cli.py              flask seed, flask sync, flask crawl, flask export
-  _headers            security headers for Netlify
+  _headers            security headers for Cloudflare
   services/
     royale_client.py  Clash Royale API client
     sync.py, seed.py  filling the database
@@ -111,9 +115,12 @@ royale/
     deck_view.js      drawing decks, including which slot shows which form
     *_page.js         one per page
   templates/
+worker/               the chat API: chat.ts (checks), limits.ts, security.ts,
+                      knowledge.ts, model.ts
+wrangler.jsonc        Cloudflare settings
 data/                 snapshot used by flask seed
 migrations/           database migrations
-tests/                Python tests, and JavaScript tests in tests/js/
+tests/                Python tests, and JavaScript tests in tests/js/ and tests/worker/
 ```
 
 To change the database, edit `royale/models.py`, run

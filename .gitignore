@@ -19,3 +19,8 @@ venv/
 
 # Database dumps
 *.sql
+
+# Cloudflare
+node_modules/
+.wrangler/
+.dev.vars

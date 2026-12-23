@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `wrangler dev`. On the live site these are set with
+# `npx wrangler secret put NAME`.
+# Cloudflare's test secret, which accepts the test site key's dummy token.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# Signs the coach's replies and disguises visitor addresses. Any long random text:
+#   openssl rand -hex 32
+SIGNING_KEY=

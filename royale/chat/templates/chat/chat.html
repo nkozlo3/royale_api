@@ -2,12 +2,13 @@
 {% block title %}Deck Coach{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{{ url_for('chat.static', filename='chat.css') }}" />
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <script type="module" src="{{ url_for('chat.static', filename='chat.js') }}"></script>
 {% endblock %}
 {% block content %}
 <div class="coach-page">
   <h1>Deck Coach</h1>
-  <p class="hint">Ask how to play a deck, or anything else about Clash Royale. Adding your deck is optional.</p>
+  <p class="hint">You are chatting with an AI, not a person. Ask how to play a deck, or anything else about Clash Royale. Adding your deck is optional.</p>
 
   <section class="coach-panel" id="coach-deck" aria-labelledby="coach-deck-title" hidden>
     <div class="coach-deck-head">
@@ -62,22 +63,31 @@
       ></textarea>
       <button class="button primary" type="submit">Send</button>
     </form>
+    {# Cloudflare Turnstile. It only shows itself when it needs a click. #}
+    <div id="chat-captcha"></div>
   </div>
   <div id="chat-model-row">
     <label for="chat-model">Model</label>
-    <select class="card-input" id="chat-model">
-      {% for id, (name, efforts) in models.items() %}
-      <option value="{{ id }}" data-efforts="{{ efforts | join(' ') }}" {% if id == default_model %}selected{% endif %}>{{ name }}</option>
-      {% endfor %}
-    </select>
-    <label for="chat-effort">Effort</label>
-    <select class="card-input" id="chat-effort"></select>
+    <select class="card-input" id="chat-model"></select>
   </div>
-  <p class="hint">More effort can give better answers, but they take longer.</p>
   <p class="hint">
-    Answers come from Google's Gemini and can be wrong. Don't include personal
-    details: Google may use what you send to improve its products.
+    Answers are written by an AI and can be wrong. Don't include your name, age,
+    school or other personal details.
   </p>
+  <details class="hint">
+    <summary>Privacy and rules</summary>
+    <p>
+      Your questions and the deck you add are sent to Cloudflare, which runs the AI
+      and says it does not train its models on them. This site does not save your
+      conversation. To limit spam it keeps a scrambled form of your internet
+      address with the time of each question, for up to a day, and Cloudflare
+      Turnstile checks that you are not a bot.
+    </p>
+    <p>
+      Use the coach only for Clash Royale. Do not try to get harmful or unsuitable
+      content from it, to get around its limits or to use it with automated tools.
+    </p>
+  </details>
 </div>
 {% include "_card_picker.html" %}
 {% endblock %}

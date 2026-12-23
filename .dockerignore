@@ -14,3 +14,6 @@ tests
 venv
 .venv
 .vscode
+node_modules/
+.wrangler/
+.dev.vars

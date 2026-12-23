@@ -7,19 +7,42 @@ const send = form.querySelector("button");
 const log = document.getElementById("chat-log");
 const starters = document.getElementById("chat-starters");
 const model = document.getElementById("chat-model");
-const effort = document.getElementById("chat-effort");
-const chosenEffort = new Map(); // model -> the level picked for it
+const CAPTCHA_FAILED = "The check that you are not a bot failed. Reload the page and try again.";
+const captcha = createCaptcha(document.getElementById("chat-captcha"));
 
-/** Offer the levels of the selected model. */
-function showEfforts() {
-  const levels = model.selectedOptions[0].dataset.efforts.split(" ");
-  const name = (level) => level[0].toUpperCase() + level.slice(1);
-  effort.replaceChildren(...levels.map((level) => new Option(name(level), level)));
-  effort.value = chosenEffort.get(model.value) ?? levels[0];
+/**
+ * Get the models and set up the captcha. Returns a function giving a new token,
+ * as each one works for a single question.
+ */
+function createCaptcha(container) {
+  let waiting = null; // the promise's functions while a token is being made
+  const widget = fetch("/chat/api/config")
+    .then((response) => response.json())
+    .then(async ({ siteKey, models }) => {
+      for (const [id, name] of Object.entries(models)) model.append(new Option(name, id));
+      return window.turnstile.render(container, {
+        sitekey: siteKey,
+        action: "chat",
+        theme: "dark",
+        execution: "execute",
+        appearance: "interaction-only",
+        callback: (token) => waiting?.resolve(token),
+        "error-callback": () => waiting?.reject(new Error(CAPTCHA_FAILED)),
+      });
+    });
+  widget.catch((error) => console.error("The coach could not be set up.", error));
+
+  return async () => {
+    const id = await widget.catch(() => {
+      throw new Error(CAPTCHA_FAILED);
+    });
+    return new Promise((resolve, reject) => {
+      waiting = { resolve, reject };
+      window.turnstile.reset(id);
+      window.turnstile.execute(container);
+    });
+  };
 }
-model.addEventListener("change", showEfforts);
-effort.addEventListener("change", () => chosenEffort.set(model.value, effort.value));
-showEfforts();
 
 const currentDeck = setUpDeckInput();
 // Sent along so that follow-up questions work. The server takes at most this many.
@@ -42,15 +65,16 @@ function addMessage(kind, text) {
 }
 
 async function ask(question) {
-  const response = await fetch("/chat/messages", {
+  const token = await captcha();
+  const response = await fetch("/chat/api/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       message: question,
       ...currentDeck(),
       history,
-      model: model.value,
-      effort: effort.value,
+      model: model.value || null,
+      captcha: token,
     }),
   });
   const data = await response.json().catch(() => ({}));

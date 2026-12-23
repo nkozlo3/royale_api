@@ -5,8 +5,6 @@ SQLAlchemy==2.1.10
 requests==2.34.2
 python-dotenv==1.2.4
 gunicorn==27.0.1
-# The coach chat
-google-genai==3.12.0
 # MySQL driver (pure Python); cryptography is needed for MySQL 8 logins
 PyMySQL==1.2.4
 cryptography==51.0.1

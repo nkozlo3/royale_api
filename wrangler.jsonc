@@ -1,0 +1,31 @@
+// Cloudflare: serves the exported site from dist/ and answers the coach chat.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "royale-deck-creator",
+  "main": "worker/index.ts",
+  // One public address only; no per-version preview addresses.
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-01",
+  // Only the chat API runs code; every other address is a plain file.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/chat/api/*"],
+  },
+  // Workers AI only runs on Cloudflare, also during `wrangler dev`.
+  "ai": { "binding": "AI", "remote": true },
+  "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "Limiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter"] }],
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "vars": {
+    // Questions per minute and per day from one visitor, and per day in total.
+    "CHAT_PER_MINUTE": "5",
+    "CHAT_PER_VISITOR_DAY": "20",
+    "CHAT_PER_DAY": "100",
+    // Public. This is Cloudflare's test key, which passes everyone: replace it
+    // with the real widget's site key before going live.
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG7HDLY-094Ikskl",
+  },
+  "observability": { "enabled": true },
+}

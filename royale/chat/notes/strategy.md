@@ -5,7 +5,7 @@ Find the win condition (the card that reliably reaches the tower), then note whi
 Do not spend heavily in the first seconds. With a full elixir bar, play a cheap or low-risk card at the back, or a small split, and watch what the opponent uses. Avoid starting with your most expensive push before you know their counters.
 
 ## Elixir and counting it
-Elixir refills at about one every 2.8 seconds at the start, twice as fast in double elixir and three times in the last part of overtime. A positive trade means answering a card with something cheaper. To count, track what the opponent spends against what you spend; after they commit a big card, you have a window to attack the other side.
+Each player starts a match with 5 elixir and the bar holds at most 10. Elixir refills at about one every 2.8 seconds at the start, twice as fast in double elixir and three times in the last part of overtime. A positive trade means answering a card with something cheaper. To count, track what the opponent spends against what you spend; after they commit a big card, you have a window to attack the other side.
 
 ## Defending
 Defend in the middle of your side so both towers can help. Use a cheap troop or building to pull building-targeting cards to the centre. Kite melee troops by placing a unit so they walk a long way. Use the least elixir that stops the push, and let towers help.
